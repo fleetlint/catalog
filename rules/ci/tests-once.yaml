@@ -1,0 +1,36 @@
+id: ci/tests-once
+title: Tests run in the check, not beside it
+kind: expr
+severity: info
+scope: root
+params:
+  check: '(^|[\s;&|(\x22\x27])(make|just|task|mise run|devbox run|npm run|pnpm( run)?|yarn( run)?|bun run|\./gradlew|gradlew|gradle)\s+check(\s|$|[;&|)\x22\x27])'
+  tests: '(^|[\s;&|(])(go test|go vet|golangci-lint run|pytest|ruff check|cargo test|cargo clippy|npm test|npm run (test|lint)|pnpm (run )?(test|lint)|yarn (test|lint))(\s|$)'
+  other: '\s-(fuzz|tags|bench)\b|integration|e2e|--ignored'
+when: >
+  workflows().exists(w, ci_kind(w) != "gitlab" && "pull_request" in triggers(w) && steps(w).exists(s, s.run.matches(params.check)))
+foreach: >
+  workflows().filter(w, ci_kind(w) != "gitlab" && "pull_request" in triggers(w)
+    && !steps(w).exists(s, s.run.matches(params.check))
+    && workflows().exists(c, c != w && ci_kind(c) == ci_kind(w) && "pull_request" in triggers(c)
+         && steps(c).exists(s, s.run.matches(params.check))))
+expr: >
+  type(yaml(item)) != map || !("jobs" in yaml(item)) || type(yaml(item).jobs) != map
+  || !yaml(item).jobs.exists(k, type(yaml(item).jobs[k]) == map
+       && !["strategy", "services", "if"].exists(f, f in yaml(item).jobs[k])
+       && "steps" in yaml(item).jobs[k] && type(yaml(item).jobs[k].steps) == list
+       && yaml(item).jobs[k].steps.exists(s, type(s) == map && "run" in s && !("if" in s) && !("working-directory" in s)
+            && string(s.run).matches(params.tests) && !string(s.run).matches(params.other)))
+message: "runs tests or linters that the check already runs on the same pull request"
+requirement: >
+  A workflow that runs on pull requests next to the one running the project's `check` does not call the test
+  runner or linter itself (`go test`, `golangci-lint run`, `pytest`, `cargo test`, `npm test` and the like).
+  Not counted: jobs with a matrix, service containers or an `if:`, steps in another directory, and fuzz,
+  benchmark, build-tag, integration and end-to-end runs. GitLab pipelines are not checked.
+rationale: Two lists of the same tests drift apart, and every pull request pays for both.
+fix:
+  human: "Drop the test job and let the publishing job wait for the check workflow, called through `on: workflow_call`."
+  agent: "Remove the job that repeats the tests. If another job `needs:` it, replace it with `uses: ./.github/workflows/check.yml` (add `workflow_call:` there) so the gate stays; move any flag only this job used, such as -race, into the check."
+refs:
+  - {url: "https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows", kind: guidance}
+  - {url: "https://fleetlint.org/baseline/#continuous-integration", kind: convention}

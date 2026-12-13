@@ -5,6 +5,11 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- `ci/check-once` (info): per CI system, at most one workflow runs the whole `check` on a pull request, and at most one on a push to the default branch. Workflows for tags or for some paths, and jobs whose `if:` looks at the event or the ref, are not counted.
+- `ci/tests-once` (info): a workflow next to the one running `check` does not call the test runner or linter itself on the same pull request. Jobs with a matrix, services or an `if:`, and fuzz, benchmark, build-tag, integration and end-to-end runs are not counted.
+
 ## [0.8.0] - 2026-11-14
 
 ### Added
