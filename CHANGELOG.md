@@ -5,6 +5,8 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
 ### Added
 
 - **Five stacks:** `terraform` (Terraform and OpenTofu), `helm`, `ansible`, `swift` and `elixir`, each with its detection, its implementations of the per-stack capabilities (where a stack has nothing to check, the rule says why), hooks, check workflow, lint configuration and dev container.
