@@ -1,0 +1,20 @@
+id: lint/configured/elixir
+kind: outcome
+locate: '".credo.exs"'
+satisfiers:
+  - name: credo
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, file(d + ".credo.exs") || file(d + "config/.credo.exs")
+        || (file(d + "mix.exs") && scan(d + "mix.exs", r'^[^#\n]*\{:credo,').size() > 0))
+message: "no Credo configuration"
+requirement: "Credo is configured (`.credo.exs`) or a dependency in mix.exs, in the project or the umbrella above it. Another linter is added with `accept:`."
+rationale: "The compiler finds what is wrong; Credo finds the leftover IO.inspect, the nested case of 40 lines and the unused result."
+fix:
+  human: "Add .credo.exs with `strict: true` (`fleetlint fix --apply` writes it) and run Credo in the `lint` target."
+  agent: "Add .credo.exs from the template and `{:credo, \"~> 1.7\", only: [:dev, :test], runtime: false}` to mix.exs, run `mix credo --strict` and fix what it reports."
+  actions:
+    - template: elixir/credo.exs
+      to: .credo.exs
+refs:
+  - {url: "https://hexdocs.pm/credo/config_file.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

@@ -1,0 +1,26 @@
+id: quality/coverage-threshold/elixir
+kind: outcome
+locate: '"mix.exs"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: mix-test-cover
+    expr: >
+      !(file("mix.exs") && text("mix.exs").matches(r'threshold:\s*0\b')) && (
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bmix\s+(do\s+)?[^;&|]*\btest\b[^;&|]*--cover\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bmix\s+(do\s+)?[^;&|]*\btest\b[^;&|]*--cover\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bmix\s+(do\s+)?[^;&|]*\btest\b[^;&|]*--cover\b') && !l.matches(params.skip))))
+      )
+  - name: excoveralls
+    expr: file("coveralls.json") && text("coveralls.json").matches(r'"minimum_coverage"\s*:\s*[1-9]')
+requirement: "`mix test --cover` runs in a recipe or CI (it fails below 90 percent, or below `test_coverage: [summary: [threshold: N]]` in mix.exs, which must not be 0), coveralls.json sets `minimum_coverage`, or a stack-neutral floor applies."
+fix:
+  human: "Run `mix test --cover` in the `cover` target and set the threshold in mix.exs to what the tests reach today."
+refs:
+  - {url: "https://hexdocs.pm/mix/Mix.Tasks.Test.html", kind: spec}
+  - {url: "https://github.com/parroty/excoveralls", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

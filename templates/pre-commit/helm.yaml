@@ -1,0 +1,8 @@
+  - repo: local
+    hooks:
+      - id: helm-lint
+        name: helm lint
+        entry: helm lint --strict .
+        language: system
+        files: ^(Chart\.yaml|values.*\.(yaml|json)|templates/.*)$
+        pass_filenames: false

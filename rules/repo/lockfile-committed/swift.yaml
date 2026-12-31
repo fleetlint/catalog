@@ -1,0 +1,15 @@
+id: repo/lockfile-committed/swift
+kind: expr
+locate: '"Package.resolved"'
+when: >
+  (file("Package.swift") && lines("Package.swift").exists(l, l.matches(r'^\s*[^/\s].*\burl:\s*"|^\s*url:\s*"|\.package\(\s*id:')))
+  || glob("*.xcodeproj/project.pbxproj").exists(f, text(f).contains("XCRemoteSwiftPackageReference"))
+expr: >
+  tracked().exists(f, f == "Package.resolved" || f.matches(r'^[^/]+\.(xcodeproj/project\.xcworkspace|xcworkspace)/xcshareddata/swiftpm/Package\.resolved$'))
+message: "Package.resolved is not tracked"
+requirement: "A package or Xcode project with remote packages tracks `Package.resolved` (for Xcode below `xcshareddata/swiftpm/`)."
+fix:
+  human: "Run `swift package resolve`, take Package.resolved out of .gitignore and commit it."
+refs:
+  - {url: "https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/resolvingpackageversions/", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

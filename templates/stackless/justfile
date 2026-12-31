@@ -1,0 +1,17 @@
+# Task-runner contract for a repository without code: check is what the git hooks and CI run.
+# Add fmt, lint and test when there is something to format, lint or test.
+set shell := ["bash", "-euo", "pipefail", "-c"]
+%SWITCH%
+default: check-fast
+
+# secrets in the history
+audit:
+    %RUN%gitleaks git --no-banner .
+
+# before every commit
+check-fast:
+    %RUN%fleetlint check --fail-on error
+
+# definition of green
+check: audit
+    %RUN%fleetlint check --fail-on error

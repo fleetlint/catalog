@@ -1,0 +1,31 @@
+id: format/configured/swift
+kind: outcome
+locate: '".swift-format"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: configuration
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, file(d + ".swift-format") || file(d + ".swiftformat"))
+  - name: formatter-run
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bswift[ -]format\b|\bswiftformat\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bswift[ -]format\b|\bswiftformat\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bswift[ -]format\b|\bswiftformat\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*(\bswift[ -]format\b|\bswiftformat\b)').size() > 0))
+message: "no Swift formatter (swift format or SwiftFormat)"
+requirement: "`swift format` (part of the toolchain since Swift 6) or SwiftFormat is configured in the project or a parent directory (`.swift-format`, `.swiftformat`), or runs in a hook, the task runner or CI."
+fix:
+  human: "Add .swift-format (`fleetlint fix --apply` writes it) and run `swift format lint --strict --recursive .` in the `lint` target."
+  agent: "Add .swift-format from the template, set the indentation the code already has, and reformat with `swift format --in-place --recursive .` in a separate commit."
+  actions:
+    - template: swift/swift-format.json
+      to: .swift-format
+refs:
+  - {url: "https://github.com/swiftlang/swift-format/blob/main/Documentation/Configuration.md", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

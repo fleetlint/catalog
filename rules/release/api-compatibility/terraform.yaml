@@ -1,0 +1,7 @@
+id: release/api-compatibility/terraform
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool compares a module's variables and outputs with its previous release; Terraform's own checks stop at one version."
+refs:
+  - {url: "https://fleetlint.org/stacks/#terraform--opentofu", kind: convention}

@@ -1,0 +1,10 @@
+---
+# ansible-lint (see https://fleetlint.org/stacks/#ansible). Written by fleetlint fix; adjust freely.
+# Profiles, each stricter than the one before: min, basic, moderate, safety, shared, production.
+profile: safety
+# Rules that fail today and get fixed later go here, each with a reason:
+# warn_list:
+#   - no-changed-when   # legacy shell tasks, see issue 12
+exclude_paths:
+  - .cache/
+  - .github/

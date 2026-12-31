@@ -1,0 +1,24 @@
+id: deps/locked-install/helm
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+when: >
+  yaml("Chart.yaml") != null && "dependencies" in yaml("Chart.yaml") && yaml("Chart.yaml").dependencies != null && yaml("Chart.yaml").dependencies.exists(d, "repository" in d && !string(d.repository).startsWith("file://"))
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: dependency-build
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bhelm\s+(dependency|dependencies|dep)\s+build\b|\bct\s+(lint|install|lint-and-install)\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bhelm\s+(dependency|dependencies|dep)\s+build\b|\bct\s+(lint|install|lint-and-install)\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bhelm\s+(dependency|dependencies|dep)\s+build\b|\bct\s+(lint|install|lint-and-install)\b') && !l.matches(params.skip))))
+message: "nothing installs the chart's dependencies from Chart.lock"
+requirement: "A recipe or a CI step of a chart with dependencies runs `helm dependency build`, which installs what Chart.lock says and fails when it does not match Chart.yaml; `helm dependency update` resolves again. chart-testing (`ct`) builds the dependencies itself."
+fix:
+  human: "Run `helm dependency build` before `helm lint` in the `lint` target."
+refs:
+  - {url: "https://helm.sh/docs/helm/helm_dependency_build/", kind: spec}
+  - "https://fleetlint.org/stacks/#helm"

@@ -1,0 +1,24 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# Where package.json has a script of the target's name, that script runs instead.
+versions:
+  - {name: PRETTIER_VERSION, value: 3.10.3, renovate: "datasource=npm depName=prettier"}
+  - {name: C8_VERSION, value: 12.0.0, renovate: "datasource=npm depName=c8"}
+targets:
+  tools:
+    - npm ci
+  fmt:
+    - npx --yes prettier@${PRETTIER_VERSION} --write .
+  lint:
+    - npx --no-install eslint . --max-warnings=0
+  test:
+    - npm test
+  cover:
+    - npx --yes c8@${C8_VERSION} --reporter=text --reporter=cobertura npm test
+    - diff-cover coverage/cobertura-coverage.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - npm audit --audit-level=high
+  build:
+    - npm run build --if-present
+  check-fast:
+    - npm test

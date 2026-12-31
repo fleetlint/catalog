@@ -5,6 +5,8 @@ severity: warning
 scope: root
 tiers: [1, 2]
 locate: '".devcontainer/devcontainer.json"'
+# Without code there is no toolchain to reproduce.
+when: repo.stacks.size() > 0 || repo.layout != "single" || repo.container != "none"
 satisfiers:
   # `repo.container` decides: in a container mode only that mechanism counts.
   - name: devcontainer
@@ -29,7 +31,8 @@ satisfiers:
   - name: tools-target
     when: repo.container == "none" && "tools" in taskrunner.recipes
     expr: >
-      taskrunner.recipes["tools"].exists(l, l.matches("(@[\"']?(v?[0-9]|[0-9a-f]{7,40}\\b)|==[0-9]|@\\$[({][A-Z_]*VERSION)"))
+      taskrunner.recipes["tools"].exists(l, !l.matches("(?i)echo\\s+\"?todo")
+        && l.matches("(@[\"']?(v?[0-9]|[0-9a-f]{7,40}\\b)|==[0-9]|(@|==|\\s)\\$[({][A-Z0-9_]*VERSION|\\s[0-9]+\\.[0-9]+\\.[0-9]+(\\s|$))"))
       && !taskrunner.recipes["tools"].exists(l, l.contains("@latest"))
       && grep(taskrunner.file, "^[A-Za-z_]*VERSION\\s*[:?]*=").all(m,
            m.text.matches("=\\s*[\"']?(v?[0-9]+(\\.[0-9]+)*([-+.][0-9A-Za-z.]+)?|[0-9a-f]{7,64})[\"']?\\s*(#.*)?$"))
@@ -62,7 +65,7 @@ requirement: >
   Any one of them is enough; the task runner stays the interface that hooks and CI use.
   `facts.container` selects the mechanism: `devcontainer` (the default when a devcontainer.json exists)
   needs the dev container, `docker` or `podman` a task runner that runs its targets in an image, and
-  `none` one of the others.
+  `none` one of the others. A repository without a stack needs none.
 rationale: Lint and test results that depend on which linter version a contributor happens to have are not results; a second contributor's first hour should not go into guessing tools.
 fix:
   human: "Choose. For a container set `facts.container` to devcontainer, docker or podman and run `fleetlint fix --apply`: the task runner file and check workflow it writes run inside it (and for devcontainer it writes the container). To stay on the machine, give the `tools` target pinned versions, add a version-manager file, or commit the lock file of a Nix flake, devenv or devbox environment."

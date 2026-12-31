@@ -1,0 +1,21 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+versions:
+  - {name: ANSIBLE_CORE_VERSION, value: 2.22.1, renovate: "datasource=pypi depName=ansible-core"}
+  - {name: ANSIBLE_LINT_VERSION, value: 26.11.1, renovate: "datasource=pypi depName=ansible-lint"}
+  - {name: MOLECULE_VERSION, value: 26.12.0, renovate: "datasource=pypi depName=molecule"}
+targets:
+  tools:
+    - uv tool install ansible-core@${ANSIBLE_CORE_VERSION}
+  fmt:
+    - uvx --with ansible-core==${ANSIBLE_CORE_VERSION} ansible-lint@${ANSIBLE_LINT_VERSION} --fix
+  lint:
+    - uvx --with ansible-core==${ANSIBLE_CORE_VERSION} ansible-lint@${ANSIBLE_LINT_VERSION}
+  test:
+    - if [ -d molecule ]; then uvx --with ansible-core==${ANSIBLE_CORE_VERSION} molecule@${MOLECULE_VERSION} test --all; fi
+  cover: []
+  audit:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+  build: []
+  check-fast:
+    - uvx --with ansible-core==${ANSIBLE_CORE_VERSION} ansible-lint@${ANSIBLE_LINT_VERSION} --offline

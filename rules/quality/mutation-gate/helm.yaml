@@ -1,0 +1,7 @@
+id: quality/mutation-gate/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "There is no mutation testing tool for Helm charts."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

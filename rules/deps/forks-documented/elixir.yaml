@@ -1,0 +1,13 @@
+id: deps/forks-documented/elixir
+kind: expr
+when: grep("mix.exs", r'^\s*[^#\s].*\b(git|github):\s*"').size() > 0
+foreach: grep("mix.exs", r'^\s*[^#\s].*\b(git|github):\s*"')
+expr: >
+  item.text.matches(r'#\s*\S')
+  || exists("FORKS.md") || exists("docs/FORKS.md") || exists("docs/forks.md")
+  || grep("README.md", r'^#+ .*\b(forks?|vendored|patched|patches)\b').size() > 0
+  || grep("docs/**/*.md", r'^#+ .*\b(forks?|vendored|patched|patches)\b').size() > 0
+requirement: "A dependency from Git (`git:` or `github:` instead of Hex) is documented in a comment on its line, in FORKS.md or in a Forks section."
+refs:
+  - {url: "https://hexdocs.pm/mix/Mix.Tasks.Deps.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

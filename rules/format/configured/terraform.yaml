@@ -1,0 +1,25 @@
+id: format/configured/terraform
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: terraform-fmt
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\b(terraform|tofu)\s+fmt\b|\bterragrunt\s+(hcl\s+)?(fmt|hclfmt)\b|\b(terraform|tofu)_fmt\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\b(terraform|tofu)\s+fmt\b|\bterragrunt\s+(hcl\s+)?(fmt|hclfmt)\b|\b(terraform|tofu)_fmt\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\b(terraform|tofu)\s+fmt\b|\bterragrunt\s+(hcl\s+)?(fmt|hclfmt)\b|\b(terraform|tofu)_fmt\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*(\b(terraform|tofu)\s+fmt\b|\bterragrunt\s+(hcl\s+)?(fmt|hclfmt)\b|\b(terraform|tofu)_fmt\b)').size() > 0))
+message: "nothing runs terraform fmt"
+requirement: "`terraform fmt`, `tofu fmt` or `terragrunt hcl fmt` runs in a hook, the task runner or CI; the format has no settings, so there is no file to check."
+fix:
+  human: "Run `terraform fmt -check -recursive` in the `lint` target and `terraform fmt` in a hook."
+  agent: "Add `terraform fmt -check -recursive` to the lint target and a terraform fmt hook; reformat in a separate commit."
+refs:
+  - {url: "https://developer.hashicorp.com/terraform/cli/commands/fmt", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

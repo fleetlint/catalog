@@ -1,0 +1,13 @@
+id: repo/lockfile-committed/helm
+kind: expr
+locate: '"Chart.lock"'
+when: >
+  yaml("Chart.yaml") != null && "dependencies" in yaml("Chart.yaml") && yaml("Chart.yaml").dependencies != null && yaml("Chart.yaml").dependencies.exists(d, "repository" in d && !string(d.repository).startsWith("file://"))
+expr: tracked().exists(f, f == "Chart.lock")
+message: "Chart.lock is not tracked"
+requirement: "A chart with dependencies from a repository tracks `Chart.lock`, which `helm dependency build` installs from. Dependencies on a `file://` path need none."
+fix:
+  human: "Run `helm dependency update` and commit Chart.lock."
+refs:
+  - {url: "https://helm.sh/docs/helm/helm_dependency/", kind: spec}
+  - "https://fleetlint.org/stacks/#helm"

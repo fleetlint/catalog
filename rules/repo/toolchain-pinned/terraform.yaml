@@ -1,0 +1,20 @@
+id: repo/toolchain-pinned/terraform
+kind: expr
+locate: '".terraform-version"'
+expr: >
+  ["", "../", "../../", "../../../"].exists(d, file(d + ".tool-versions") && scan(d + ".tool-versions", r'^\s*(terraform|opentofu)\s+\S*\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, ["mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml"].exists(n,
+       file(d + n) && scan(d + n, r'^\s*"?(terraform|opentofu)"?\s*=\s*[^#\n]*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + "devbox.json") && text(d + "devbox.json").matches(r'"(terraform|opentofu)(@v?\d|"\s*:\s*("v?\d|\{[^}]*"version"\s*:\s*"v?\d))'))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + ".terraform-version") && scan(d + ".terraform-version", r'^\s*(swift-)?v?\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, file(d + ".opentofu-version") && scan(d + ".opentofu-version", r'^\s*(swift-)?v?\d').size() > 0)
+  || (glob("*.tf") + glob("*.tofu")).exists(f, !f.contains("/") && scan(f, r'^\s*required_version\s*=\s*"=?\s*\d+\.\d+\.\d+"').size() > 0)
+  || workflows().exists(w, text(w).matches(r'(?i)(terraform|tofu|opentofu)[_-]version:\s*["\x27]?v?\d|hashicorp/terraform:v?\d|opentofu/opentofu:v?\d'))
+message: "no Terraform or OpenTofu version is pinned"
+requirement: "The Terraform or OpenTofu version is pinned: `.terraform-version` or `.opentofu-version`, `.tool-versions`/mise or `devbox.json` naming it with a version, an exact `required_version` (`= 1.17.3`), or a CI file that sets `TERRAFORM_VERSION`, `terraform_version`, `tofu_version` or a versioned image. A range such as `>= 1.17` in `required_version` does not count."
+fix:
+  human: "Write the version to .terraform-version (or .opentofu-version), which tenv and tfenv read, or to mise.toml."
+refs:
+  - {url: "https://developer.hashicorp.com/terraform/language/terraform#required_version", kind: spec}
+  - {url: "https://mise.jdx.dev/configuration.html", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

@@ -1,0 +1,20 @@
+id: types/strict/swift
+kind: expr
+title: The Swift 6 language mode is on
+locate: 'file("Package.swift") ? "Package.swift" : ""'
+expr: >
+  (!file("Package.swift")
+    || ((text("Package.swift").matches(r'swift-tools-version:\s*([6-9]|\d{2})')
+         && !text("Package.swift").matches(r'swiftLanguage(Modes|Versions):\s*\[[^\]]*(\.v5|\.v4)|\.swiftLanguageMode\(\.v[45]'))
+        || text("Package.swift").matches(r'swiftLanguage(Modes|Versions):\s*\[\s*\.(v6|version\("6)|StrictConcurrency')))
+  && glob("*.xcodeproj/project.pbxproj").all(f,
+       text(f).matches(r'SWIFT_VERSION = "?[6-9]') && !text(f).matches(r'SWIFT_VERSION = "?[45]')
+       || text(f).matches(r'SWIFT_STRICT_CONCURRENCY = complete'))
+message: "the code is not built in the Swift 6 language mode"
+requirement: "The package has tools version 6 or later without falling back to language mode 5, or turns on `StrictConcurrency`; an Xcode project sets `SWIFT_VERSION` to 6 or `SWIFT_STRICT_CONCURRENCY` to complete. Data races are then compile errors."
+rationale: "In language mode 5 the compiler says nothing about most data races, which then show up as rare crashes."
+fix:
+  human: "Raise swift-tools-version to 6.0 (Xcode: Swift Language Version 6); large code bases turn on StrictConcurrency target by target first."
+refs:
+  - {url: "https://www.swift.org/migration/documentation/migrationguide/", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

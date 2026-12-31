@@ -41,7 +41,7 @@ func TestPresetsAndTemplatesArePresent(t *testing.T) {
 	if err != nil || files == 0 {
 		t.Fatalf("templates: %d files, err=%v", files, err)
 	}
-	for _, stack := range []string{"go", "python", "rust", "node", "kotlin", "flutter"} {
+	for _, stack := range []string{"go", "python", "rust", "node", "kotlin", "flutter", "terraform", "helm", "ansible", "swift", "elixir"} {
 		for _, name := range []string{"pre-commit/" + stack + ".yaml", "check/" + stack + ".yml"} {
 			if _, err := catalog.Templates.ReadFile("templates/" + name); err != nil {
 				t.Errorf("stack %s lacks %s", stack, name)

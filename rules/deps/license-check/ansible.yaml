@@ -1,0 +1,7 @@
+id: deps/license-check/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "Collections and roles run on the control node and are not shipped; no scanner reads their licenses. Python packages are checked as Python."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}

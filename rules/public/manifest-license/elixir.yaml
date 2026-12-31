@@ -1,0 +1,12 @@
+id: public/manifest-license/elixir
+kind: expr
+locate: '"mix.exs"'
+when: scan("mix.exs", r'^[^#\n]*\bpackage:|^\s*defp?\s+package\b').size() > 0
+expr: scan("mix.exs", r'^[^#\n]*\blicenses:\s*\[\s*"').size() > 0
+message: "the package in mix.exs does not name its license"
+requirement: "A mix.exs with `package` metadata lists `licenses: [\"<SPDX id>\"]`, which Hex requires to publish. A project that is not a Hex package is not checked."
+fix:
+  human: "Add `licenses: [\"<SPDX id>\"]` to the package function in mix.exs."
+refs:
+  - {url: "https://hexdocs.pm/hex/Mix.Tasks.Hex.Build.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

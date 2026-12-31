@@ -1,0 +1,7 @@
+id: deps/unused-check/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "Helm installs every dependency whose condition is met; a chart does not import them, so none can be told to be unused."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

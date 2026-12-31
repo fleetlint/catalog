@@ -7,8 +7,25 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ### Added
 
+- **Five stacks:** `terraform` (Terraform and OpenTofu), `helm`, `ansible`, `swift` and `elixir`, each with its detection, its implementations of the per-stack capabilities (where a stack has nothing to check, the rule says why), hooks, check workflow, lint configuration and dev container.
+- `templates/recipes/`: the commands of a stack for the task-runner targets, for Go, Node, Python, Rust and the five new stacks. fleetlint 0.12 and later write them into a new Makefile, justfile or Taskfile in place of the TODOs; older versions ignore the directory.
+- `templates/node/scripts.json`: the npm scripts for the same targets, which fleetlint 0.12 and later add to package.json where they are missing.
+- `templates/stackless/`: short runner files for a repository without code.
 - `ci/check-once` (info): per CI system, at most one workflow runs the whole `check` on a pull request, and at most one on a push to the default branch. Workflows for tags or for some paths, and jobs whose `if:` looks at the event or the ref, are not counted.
 - `ci/tests-once` (info): a workflow next to the one running `check` does not call the test runner or linter itself on the same pull request. Jobs with a matrix, services or an `if:`, and fuzz, benchmark, build-tag, integration and end-to-end runs are not counted.
+
+### Changed
+
+- **Compatibility:** a repository that pins this version (`catalog: {version: ...}` or `{oci: ...}`) needs fleetlint 0.11.0 or newer: the catalog has more than the 512 files older versions read. Update fleetlint before the pin.
+- A repository without a stack needs less: `taskrunner/targets` asks for `check` only (`params.required_without_code`), `taskrunner/check-composition` for lint and test only where those targets exist, `changelog/present` applies when it releases something, and `repo/dev-environment` when `facts.container` is set.
+- `repo/dev-environment` no longer counts a `tools` target that is still the template's TODO line.
+- The check workflows name the version file to use when the first choice is missing, in a comment that fleetlint 0.12 and later act on. The Node workflow installs corepack where Node comes without it (25 and later).
+- The Python `dev` group `fix` adds has pytest and pytest-cov next to ruff and mypy.
+
+### Fixed
+
+- The generated ESLint configuration passes its own rules, and the ruff configuration allows `assert` in test files outside `tests/` too.
+- The generated hooks no longer parse the YAML files in `templates/` directories, which are Helm or Jinja templates.
 
 ## [0.8.0] - 2026-11-14
 

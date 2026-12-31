@@ -21,6 +21,7 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=500]
       - id: check-yaml
+        exclude: (^|/)templates/ # Helm and Jinja templates are YAML only once rendered
       - id: check-toml
       - id: check-json
       - id: check-symlinks

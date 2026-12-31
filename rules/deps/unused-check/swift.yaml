@@ -1,0 +1,7 @@
+id: deps/unused-check/swift
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No maintained tool reports a package dependency that no target imports."
+refs:
+  - {url: "https://fleetlint.org/stacks/#swift", kind: convention}

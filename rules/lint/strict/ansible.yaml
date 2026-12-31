@@ -1,0 +1,16 @@
+id: lint/strict/ansible
+kind: expr
+title: ansible-lint runs with the safety profile or a stricter one
+locate: '".ansible-lint"'
+when: >
+  ["", "../", "../../", "../../../"].exists(d, [".ansible-lint", ".ansible-lint.yml", ".ansible-lint.yaml", ".config/ansible-lint.yml", ".config/ansible-lint.yaml"].exists(n, file(d + n)))
+expr: >
+  [["", "../", "../../", "../../../"].map(d, [".ansible-lint", ".ansible-lint.yml", ".ansible-lint.yaml", ".config/ansible-lint.yml", ".config/ansible-lint.yaml"].map(n, d + n)).flatten().filter(f, file(f))[0]].exists(f,
+    scan(f, r'^profile:\s*["\x27]?(safety|shared|production)\b').size() > 0)
+message: "ansible-lint has no profile, or one below safety"
+requirement: "The nearest ansible-lint configuration sets `profile` to safety, shared or production; min, basic and moderate leave out the rules on unpinned downloads, risky permissions and commands with unclear results."
+fix:
+  human: "Set `profile: safety` in .ansible-lint; move the rules that fail now to `warn_list` and work them off."
+refs:
+  - {url: "https://docs.ansible.com/projects/lint/profiles/", kind: spec}
+  - "https://fleetlint.org/stacks/#ansible"

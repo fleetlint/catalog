@@ -1,0 +1,7 @@
+id: public/manifest-license/swift
+kind: expr
+when: "false"
+expr: "true"
+requirement: "Package.swift has no license field; the LICENSE file is checked by public/license."
+refs:
+  - {url: "https://fleetlint.org/stacks/#swift", kind: convention}

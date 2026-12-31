@@ -1,0 +1,20 @@
+id: repo/toolchain-pinned/ansible
+kind: expr
+locate: '"requirements.txt"'
+expr: >
+  ["", "../", "../../", "../../../"].exists(d, file(d + ".tool-versions") && scan(d + ".tool-versions", r'^\s*(ansible|ansible-core|pipx:ansible-core|pipx:ansible)\s+\S*\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, ["mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml"].exists(n,
+       file(d + n) && scan(d + n, r'^\s*"?(ansible|ansible-core|pipx:ansible-core|pipx:ansible)"?\s*=\s*[^#\n]*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + "devbox.json") && text(d + "devbox.json").matches(r'"(ansible|ansible-core)(@v?\d|"\s*:\s*("v?\d|\{[^}]*"version"\s*:\s*"v?\d))'))
+  || ["", "../", "../../", "../../../"].exists(d, ["requirements.txt", "requirements-dev.txt", "pyproject.toml"].exists(n, file(d + n) && scan(d + n, r'(?i)^[^#\n]*\bansible(-core)?\s*==\s*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, ["uv.lock", "poetry.lock", "pdm.lock"].exists(n, file(d + n) && scan(d + n, r'^name = "ansible(-core)?"').size() > 0))
+  || (taskrunner.file != "" && file(taskrunner.file) && text(taskrunner.file).matches(r'(?m)^\s*ANSIBLE(_CORE)?_VERSION\s*[?:]*=\s*["\x27]?\d|ansible-core(==|@)\d'))
+  || workflows().exists(w, text(w).matches(r'(?i)\bansible(-core)?==\d|\bansible(_core)?_version:\s*["\x27]?\d'))
+message: "no ansible-core version is pinned"
+requirement: "The ansible-core (or ansible) version is pinned: `==` in a requirements file or pyproject.toml, a uv, Poetry or PDM lockfile that has it, an `ANSIBLE_CORE_VERSION` variable in the task runner file, `.tool-versions`/mise or `devbox.json`, or a CI file that names a version."
+fix:
+  human: "Pin `ansible-core==2.x.y` in requirements.txt, or lock it with uv."
+refs:
+  - {url: "https://docs.ansible.com/projects/ansible/latest/installation_guide/intro_installation.html", kind: spec}
+  - {url: "https://mise.jdx.dev/configuration.html", kind: spec}
+  - "https://fleetlint.org/stacks/#ansible"

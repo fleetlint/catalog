@@ -1,0 +1,14 @@
+id: public/manifest-license/ansible
+kind: expr
+locate: 'file("galaxy.yml") ? "galaxy.yml" : "meta/main.yml"'
+when: file("galaxy.yml") || file("meta/main.yml")
+expr: >
+  (!file("galaxy.yml") || scan("galaxy.yml", r'^(license|license_file):\s*\S*').size() > 0)
+  && (!file("meta/main.yml") || scan("meta/main.yml", r'^\s+license:\s*\S').size() > 0)
+message: "the Galaxy metadata does not name the license"
+requirement: "A collection's galaxy.yml has `license` (SPDX identifiers) or `license_file`; a role's meta/main.yml has `galaxy_info.license`. Playbooks without Galaxy metadata are not checked."
+fix:
+  human: "Add `license: [<SPDX id>]` to galaxy.yml, or `license: <SPDX id>` under galaxy_info in meta/main.yml."
+refs:
+  - {url: "https://docs.ansible.com/projects/ansible/latest/dev_guide/collections_galaxy_meta.html", kind: spec}
+  - "https://fleetlint.org/stacks/#ansible"

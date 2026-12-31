@@ -1,0 +1,24 @@
+id: deps/unused-check/terraform
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: tflint
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'(^|[;&|(\s])tflint\b|\bterraform_tflint\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'(^|[;&|(\s])tflint\b|\bterraform_tflint\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'(^|[;&|(\s])tflint\b|\bterraform_tflint\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*((^|[;&|(\s])tflint\b|\bterraform_tflint\b)').size() > 0))
+message: "nothing checks for unused providers and declarations"
+requirement: "TFLint runs in a recipe, a hook or CI; its recommended preset reports required providers and declarations nothing uses."
+fix:
+  human: "Run `tflint --recursive` in the `lint` target."
+refs:
+  - {url: "https://github.com/terraform-linters/tflint-ruleset-terraform/blob/main/docs/rules/README.md", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

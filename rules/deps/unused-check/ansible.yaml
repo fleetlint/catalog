@@ -1,0 +1,7 @@
+id: deps/unused-check/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool tells which collections a playbook uses."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}

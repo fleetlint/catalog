@@ -1,0 +1,7 @@
+id: quality/coverage-threshold/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool measures the coverage of chart templates."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

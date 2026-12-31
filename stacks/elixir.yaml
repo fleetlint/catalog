@@ -1,0 +1,9 @@
+id: elixir
+title: Elixir
+refs: ["https://fleetlint.org/stacks/#elixir"]
+detect:
+  - {file: mix.exs}
+# No maintained dev container feature installs Elixir; the image brings it.
+devcontainer: {image: "elixir:1.20"}
+run_image: "elixir:1.20"
+lockfile_maintenance: true

@@ -1,0 +1,13 @@
+  - repo: local
+    hooks:
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt
+        language: system
+        files: \.(tf|tfvars|tofu)$
+      - id: tflint
+        name: tflint
+        entry: tflint --recursive
+        language: system
+        files: \.(tf|tfvars|tofu)$
+        pass_filenames: false

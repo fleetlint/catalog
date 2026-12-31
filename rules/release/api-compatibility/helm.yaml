@@ -1,0 +1,7 @@
+id: release/api-compatibility/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool compares a chart's values with its previous release; the values schema (types/strict) makes a breaking change visible."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

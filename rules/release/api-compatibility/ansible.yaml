@@ -1,0 +1,7 @@
+id: release/api-compatibility/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool compares a collection's plugins and role arguments with its previous release."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}

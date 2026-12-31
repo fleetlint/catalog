@@ -1,0 +1,22 @@
+# SwiftLint (see https://fleetlint.org/stacks/#swift). Written by fleetlint fix; adjust freely.
+strict: true
+excluded:
+  - .build
+  - DerivedData
+  - Pods
+opt_in_rules:
+  - empty_count
+  - fatal_error_message
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - unowned_variable_capture
+disabled_rules:
+  - opening_brace    # swift format decides where braces and commas go
+  - trailing_comma
+cyclomatic_complexity:
+  warning: 15
+function_body_length:
+  warning: 60
+line_length:
+  warning: 120
+  ignores_urls: true

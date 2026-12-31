@@ -1,0 +1,6 @@
+      - name: Dependencies, exactly as the lockfile says
+        run: |
+          if [ -f pnpm-lock.yaml ]; then pnpm install --frozen-lockfile
+          elif [ -f yarn.lock ]; then yarn install --immutable
+          elif [ -f bun.lock ] || [ -f bun.lockb ]; then npm install --global bun@1 && bun install --frozen-lockfile
+          else npm ci; fi

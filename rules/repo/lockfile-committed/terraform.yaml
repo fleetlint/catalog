@@ -1,0 +1,14 @@
+id: repo/lockfile-committed/terraform
+kind: expr
+locate: '".terraform.lock.hcl"'
+# A reusable module has no provider or backend block; its callers lock the providers.
+when: >
+  glob("*.tf").exists(f, !f.contains("/") && lines(f).exists(l, l.matches(r'^\s*(provider\s+"|backend\s+"|cloud\s*\{)'))) || glob("*.tofu").exists(f, !f.contains("/") && lines(f).exists(l, l.matches(r'^\s*(provider\s+"|backend\s+"|cloud\s*\{)')))
+expr: tracked().exists(f, f == ".terraform.lock.hcl")
+message: ".terraform.lock.hcl is not tracked"
+requirement: "A root module (its .tf files have a `provider`, `backend` or `cloud` block) tracks `.terraform.lock.hcl`, the versions and hashes of its providers. A reusable module needs none."
+fix:
+  human: "Run `terraform init`, then `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` for every platform in use, and commit .terraform.lock.hcl."
+refs:
+  - {url: "https://developer.hashicorp.com/terraform/language/files/dependency-lock", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

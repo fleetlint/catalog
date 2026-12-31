@@ -1,0 +1,7 @@
+id: quality/mutation-gate/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "There is no mutation testing tool for Ansible."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}

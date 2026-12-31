@@ -1,0 +1,18 @@
+id: terraform
+title: Terraform / OpenTofu
+refs: ["https://fleetlint.org/stacks/#terraform--opentofu"]
+# A committed lock file or a backend file marks a root module, in any directory. The other names count at
+# the root only (`with` makes them a hint), so the modules of a configuration are not projects of their own.
+detect:
+  - {file: .terraform.lock.hcl}
+  - {file: backend.tf}
+  - {file: main.tf, with: [main.tf]}
+  - {file: main.tofu, with: [main.tofu]}
+  - {file: versions.tf, with: [versions.tf]}
+  - {file: terraform.tf, with: [terraform.tf]}
+  - {file: providers.tf, with: [providers.tf]}
+  - {file: root.hcl, with: [root.hcl]}
+  - {file: terragrunt.hcl, with: [terragrunt.hcl]}
+# No single image has terraform, tflint and trivy next to a shell: with `container: docker` name one in DEV_IMAGE.
+devcontainer: {feature: "ghcr.io/devcontainers/features/terraform:1"}
+lockfile_maintenance: true

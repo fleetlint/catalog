@@ -1,0 +1,7 @@
+id: types/strict/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "Ansible has no type checker; ansible-lint checks module arguments against their documentation (lint/configured)."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}
