@@ -1,0 +1,23 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# A package without the Flutter SDK dependency is tested with `dart test`.
+targets:
+  tools:
+    - flutter pub get --enforce-lockfile
+  fmt:
+    - dart format .
+  lint:
+    - flutter pub get --enforce-lockfile
+    - dart format --output=none --set-exit-if-changed .
+    - flutter analyze --fatal-infos
+  test:
+    - '$(grep -q "sdk: flutter" pubspec.yaml && echo flutter || echo dart) test'
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - '$(grep -q "sdk: flutter" pubspec.yaml && echo flutter || echo dart) test $(grep -q "sdk: flutter" pubspec.yaml && echo --coverage || echo --coverage-path=coverage/lcov.info)'
+    - diff-cover coverage/lcov.info --compare-branch=origin/main --fail-under=80
+  audit:
+    - trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+  build: []
+  check-fast:
+    - '$(grep -q "sdk: flutter" pubspec.yaml && echo flutter || echo dart) test'

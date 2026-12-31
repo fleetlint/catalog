@@ -23,13 +23,19 @@ satisfiers:
       (["", "../", "../../", "../../../"].map(d, [d + "pom.xml", d + "build.gradle", d + "build.gradle.kts"]).flatten()
         + glob("buildSrc/**/*.gradle*") + glob("build-logic/**/*.gradle*"))
       .exists(f, file(f) && text(f).matches("(?m)maven-pmd-plugin|[\"']pmd[\"']|^\\s*pmd\\s*(\\{|$)"))
+  - name: checkstyle-run
+    expr: >
+      (["", "../", "../../", "../../../"].exists(d, ["Makefile", "justfile", "Justfile", "Taskfile.yml", "Taskfile.yaml"]
+        .exists(f, file(d + f) && lines(d + f).exists(l, l.matches(r'^\s*[^#\s].*(maven-checkstyle-plugin|checkstyle:check|checkstyleMain)'))))
+      || workflows().exists(w, steps(w).exists(s, s.run.matches(r'maven-checkstyle-plugin|checkstyle:check|checkstyleMain'))))
+      && (file("config/checkstyle/checkstyle.xml") || file("checkstyle.xml"))
 partials:
   - name: checkstyle-not-wired
     severity: warning
     expr: file("config/checkstyle/checkstyle.xml") || file("checkstyle.xml")
     message: "a Checkstyle configuration is committed but no build file applies the Checkstyle plugin"
 message: "no static analyzer (Checkstyle, Error Prone, SpotBugs or PMD) in the build"
-requirement: "A static analyzer beyond the compiler is wired into the build (pom.xml, build.gradle(.kts), a parent build or a convention plugin): Checkstyle, Error Prone, SpotBugs or PMD. Another analyzer is added with `accept:`."
+requirement: "A static analyzer beyond the compiler is wired into the build (pom.xml, build.gradle(.kts), a parent build or a convention plugin): Checkstyle, Error Prone, SpotBugs or PMD; or the task runner or CI runs Checkstyle with a committed configuration. Another analyzer is added with `accept:`."
 rationale: javac accepts swallowed exceptions, star imports and 400-line methods; the analyzer is where they are refused.
 fix:
   human: "Add the maven-checkstyle-plugin (or Gradle's checkstyle plugin) with configLocation config/checkstyle/checkstyle.xml; `fleetlint fix --apply` writes the configuration, the plugin is added by hand."

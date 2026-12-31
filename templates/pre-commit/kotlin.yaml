@@ -1,14 +1,14 @@
   - repo: local
     hooks:
       - id: spotless
-        name: spotless (ktlint/ktfmt)
-        entry: ./gradlew spotlessApply --quiet
+        name: spotless (ktlint/ktfmt), where the build has it
+        entry: bash -c 'if grep -rqs --include="*.gradle*" --include="*.toml" spotless .; then ./gradlew spotlessApply --quiet; fi'
         language: system
         types: [kotlin]
         pass_filenames: false
       - id: detekt
-        name: detekt
-        entry: ./gradlew detekt --quiet
+        name: detekt, where the build has it
+        entry: bash -c 'if grep -rqs --include="*.gradle*" --include="*.toml" detekt .; then ./gradlew detekt --quiet; fi'
         language: system
         types: [kotlin]
         pass_filenames: false

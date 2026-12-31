@@ -1,0 +1,39 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# For CMake. The tests run with the address and undefined-behaviour sanitizers.
+needs: CMakeLists.txt
+members: {files: [CMakeLists.txt], contains: 'add_subdirectory'}
+versions:
+  - {name: GCOVR_VERSION, value: "8.9", renovate: "datasource=pypi depName=gcovr"}
+targets:
+  fmt:
+    - git ls-files "*.c" "*.cc" "*.cpp" "*.cxx" "*.h" "*.hh" "*.hpp" | xargs -r clang-format -i
+  lint:
+    - git ls-files "*.c" "*.cc" "*.cpp" "*.cxx" "*.h" "*.hh" "*.hpp" | xargs -r clang-format --dry-run --Werror
+    - mkdir -p build && echo "*" > build/.gitignore
+    - cmake -S . -B build/lint -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+    - run-clang-tidy -quiet -p build/lint "^$PWD/(?!build/)"
+  test:
+    - mkdir -p build && echo "*" > build/.gitignore
+    - cmake -S . -B build/test -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+    - cmake --build build/test
+    - ctest --test-dir build/test --output-on-failure --no-tests=error
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - mkdir -p build && echo "*" > build/.gitignore
+    - cmake -S . -B build/cover -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DCMAKE_C_FLAGS=--coverage -DCMAKE_CXX_FLAGS=--coverage
+    - cmake --build build/cover
+    - ctest --test-dir build/cover --output-on-failure --no-tests=error
+    - pipx run --spec gcovr==${GCOVR_VERSION} gcovr --root . --cobertura coverage/cobertura.xml build/cover
+    - diff-cover coverage/cobertura.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+  build:
+    - mkdir -p build && echo "*" > build/.gitignore
+    - cmake -S . -B build/release -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_BUILD_TYPE=Release
+    - cmake --build build/release
+  check-fast:
+    - mkdir -p build && echo "*" > build/.gitignore
+    - cmake -S . -B build/test -G Ninja -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_BUILD_TYPE=Debug -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all" -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+    - cmake --build build/test
+    - ctest --test-dir build/test --output-on-failure --no-tests=error
