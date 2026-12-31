@@ -14,4 +14,4 @@ ignore = ["TD002"]   # TD003 keeps the issue link mandatory; an author tag (TD00
 max-complexity = 15
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S106"]   # asserts and test credentials are what tests are made of
+"**/{tests/**,test_*.py,*_test.py,conftest.py}" = ["S101", "S106"]   # asserts and test credentials are what tests are made of

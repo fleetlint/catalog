@@ -1,0 +1,17 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+targets:
+  fmt: []
+  lint:
+    - helm dependency build
+    - helm lint --strict .
+  test:
+    - helm template . > /dev/null
+  cover: []
+  audit:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+  build: []
+  dist:
+    - helm package --dependency-update=false --destination dist .
+  check-fast:
+    - helm template . > /dev/null

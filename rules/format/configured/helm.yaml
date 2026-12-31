@@ -1,0 +1,7 @@
+id: format/configured/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No formatter handles Helm templates: they are not YAML until they are rendered."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

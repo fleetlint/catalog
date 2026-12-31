@@ -1,0 +1,20 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# OpenTofu takes the same arguments: replace terraform with tofu.
+targets:
+  fmt:
+    - terraform fmt -recursive
+  lint:
+    - terraform fmt -check -recursive
+    - terraform init -backend=false -input=false $(test -f .terraform.lock.hcl && echo -lockfile=readonly)
+    - terraform validate
+    - tflint --init
+    - tflint --recursive
+  test:
+    - terraform test
+  cover: []
+  audit:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+  build: []
+  check-fast:
+    - terraform validate

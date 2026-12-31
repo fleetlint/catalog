@@ -19,6 +19,7 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=500]
       - id: check-yaml
+        exclude: ^templates/(stackless/)?Taskfile\.yml$ # %SWITCH% is replaced when fix writes the file
       - id: check-toml
       - id: check-json
       - id: check-symlinks

@@ -1,0 +1,17 @@
+id: ansible
+title: Ansible
+refs: ["https://fleetlint.org/stacks/#ansible"]
+# ansible.cfg and galaxy.yml mark a project in any directory; the rest counts at the root only.
+detect:
+  - {file: ansible.cfg}
+  - {file: galaxy.yml}
+  - {file: .ansible-lint, with: [.ansible-lint]}
+  - {file: .config/ansible-lint.yml}
+  - {file: meta/main.yml, contains: '(?m)^galaxy_info:'}
+  - {file: site.yml, contains: '(?m)^\s*(-\s+)?(hosts|ansible\.builtin\.import_playbook|import_playbook):', with: [site.yml]}
+  - {file: site.yaml, contains: '(?m)^\s*(-\s+)?(hosts|ansible\.builtin\.import_playbook|import_playbook):', with: [site.yaml]}
+  - {file: playbook.yml, contains: '(?m)^\s*(-\s+)?hosts:', with: [playbook.yml]}
+  - {file: playbook.yaml, contains: '(?m)^\s*(-\s+)?hosts:', with: [playbook.yaml]}
+  - {file: main.yml, contains: '(?m)^\s*(-\s+)?hosts:', with: [main.yml]}
+  - {file: requirements.yml, contains: '(?m)^(collections|roles):', with: [requirements.yml]}
+devcontainer: {feature: "ghcr.io/devcontainers-extra/features/ansible:2"}

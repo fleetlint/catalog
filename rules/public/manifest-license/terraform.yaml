@@ -1,0 +1,7 @@
+id: public/manifest-license/terraform
+kind: expr
+when: "false"
+expr: "true"
+requirement: "A Terraform module has no manifest with a license field; the LICENSE file is checked by public/license."
+refs:
+  - {url: "https://fleetlint.org/stacks/#terraform--opentofu", kind: convention}

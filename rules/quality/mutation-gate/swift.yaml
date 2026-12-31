@@ -1,0 +1,23 @@
+id: quality/mutation-gate/swift
+kind: outcome
+locate: '"muter.conf.yml"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: config-file
+    expr: file("muter.conf.yml") || file("muter.conf.json")
+  - name: task-runner-or-ci
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bmuter\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bmuter\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bmuter\b') && !l.matches(params.skip))))
+requirement: "Muter runs on the core code, from the task runner or a workflow, or has its configuration (muter.conf.yml)."
+fix:
+  human: "Run `muter init`, limit it to the core targets and run it weekly."
+refs:
+  - {url: "https://github.com/muter-mutation-testing/muter", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

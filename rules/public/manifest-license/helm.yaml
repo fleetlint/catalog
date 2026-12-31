@@ -1,0 +1,11 @@
+id: public/manifest-license/helm
+kind: expr
+locate: '"Chart.yaml"'
+expr: yaml("Chart.yaml") != null && "annotations" in yaml("Chart.yaml") && yaml("Chart.yaml").annotations != null && "artifacthub.io/license" in yaml("Chart.yaml").annotations
+message: "Chart.yaml does not name the license"
+requirement: "Chart.yaml has the annotation `artifacthub.io/license` with an SPDX identifier. Chart.yaml has no license field of its own; Artifact Hub reads the annotation."
+fix:
+  human: "Add `annotations: {artifacthub.io/license: <SPDX id>}` to Chart.yaml."
+refs:
+  - {url: "https://artifacthub.io/docs/topics/annotations/helm/", kind: spec}
+  - "https://fleetlint.org/stacks/#helm"

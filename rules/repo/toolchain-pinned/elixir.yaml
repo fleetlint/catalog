@@ -1,0 +1,17 @@
+id: repo/toolchain-pinned/elixir
+kind: expr
+locate: '".tool-versions"'
+expr: >
+  ["", "../", "../../", "../../../"].exists(d, file(d + ".tool-versions") && scan(d + ".tool-versions", r'^\s*(elixir)\s+\S*\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, ["mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml"].exists(n,
+       file(d + n) && scan(d + n, r'^\s*"?(elixir)"?\s*=\s*[^#\n]*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + "devbox.json") && text(d + "devbox.json").matches(r'"(elixir)(@v?\d|"\s*:\s*("v?\d|\{[^}]*"version"\s*:\s*"v?\d))'))
+  || workflows().exists(w, text(w).matches(r'(?i)\belixir[_-]version:\s*["\x27]?v?\d|\b(hexpm/)?elixir:\d'))
+message: "no Elixir version is pinned"
+requirement: "The Elixir version is pinned: `.tool-versions`/mise or `devbox.json` naming elixir with a version (Erlang/OTP belongs next to it), or a CI file that sets `elixir-version` or uses a versioned elixir image. `elixir: \"~> 1.20\"` in mix.exs is a range and does not count."
+fix:
+  human: "Write `erlang` and `elixir` with their versions to .tool-versions, which asdf, mise and setup-beam read."
+refs:
+  - {url: "https://github.com/erlef/setup-beam", kind: spec}
+  - {url: "https://mise.jdx.dev/configuration.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

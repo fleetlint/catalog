@@ -1,0 +1,7 @@
+id: quality/coverage-threshold/ansible
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No tool measures the coverage of playbooks and roles."
+refs:
+  - {url: "https://fleetlint.org/stacks/#ansible", kind: convention}

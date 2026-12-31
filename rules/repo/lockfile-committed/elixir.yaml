@@ -1,0 +1,15 @@
+id: repo/lockfile-committed/elixir
+kind: expr
+locate: '"mix.lock"'
+when: >
+  scan("mix.exs", r'^[^#\n]*\{:\w+,\s*("|(git|github|only|runtime|override):)').size() > 0
+expr: >
+  tracked().exists(f, f == "mix.lock")
+  || ["../", "../../"].exists(d, file(d + "mix.lock") && file(d + "mix.exs") && text(d + "mix.exs").contains("apps_path"))
+message: "mix.lock is not tracked"
+requirement: "A project with Hex or Git dependencies tracks `mix.lock`; an application of an umbrella uses the umbrella's."
+fix:
+  human: "Run `mix deps.get` and commit mix.lock."
+refs:
+  - {url: "https://hexdocs.pm/mix/Mix.Tasks.Deps.Get.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

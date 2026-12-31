@@ -1,0 +1,19 @@
+id: lint/configured/swift
+kind: outcome
+locate: '".swiftlint.yml"'
+satisfiers:
+  - name: swiftlint
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, file(d + ".swiftlint.yml") || file(d + ".swiftlint.yaml"))
+message: "no SwiftLint configuration"
+requirement: "SwiftLint is configured: `.swiftlint.yml` in the project or a parent directory. Another linter is added with `accept:`."
+rationale: "The compiler accepts a force unwrap, a force try and a function of 300 lines; the first two crash the app."
+fix:
+  human: "Add .swiftlint.yml (`fleetlint fix --apply` writes it) and run `swiftlint lint --strict` in the `lint` target."
+  agent: "Add .swiftlint.yml from the template, run `swiftlint lint --strict` and fix what it reports; write existing violations to a baseline with `--write-baseline` instead of disabling rules."
+  actions:
+    - template: swift/swiftlint.yml
+      to: .swiftlint.yml
+refs:
+  - {url: "https://github.com/realm/SwiftLint", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

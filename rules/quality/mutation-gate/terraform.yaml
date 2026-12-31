@@ -1,0 +1,7 @@
+id: quality/mutation-gate/terraform
+kind: expr
+when: "false"
+expr: "true"
+requirement: "There is no mutation testing tool for Terraform."
+refs:
+  - {url: "https://fleetlint.org/stacks/#terraform--opentofu", kind: convention}

@@ -1,0 +1,26 @@
+id: ci/sast/terraform
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: iac-scanner
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\b(trivy\s+config|checkov|tfsec|terrascan|kics|kube-linter|kubescape|kube-score|polaris)\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\b(trivy\s+config|checkov|tfsec|terrascan|kics|kube-linter|kubescape|kube-score|polaris)\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.uses.matches(r'^(aquasecurity/(trivy|tfsec)|bridgecrewio/checkov|checkmarx/kics|tenable/terrascan)')
+           || s.run.split("\n").exists(l, l.matches(r'\b(trivy\s+config|checkov|tfsec|terrascan|kics|kube-linter|kubescape|kube-score|polaris)\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*(\b(trivy\s+config|checkov|tfsec|terrascan|kics|kube-linter|kubescape|kube-score|polaris)\b)').size() > 0))
+message: "no misconfiguration scan (trivy config, Checkov, Terrascan, KICS, tfsec) runs on the configuration"
+requirement: "A scanner for infrastructure code (trivy config, Checkov, Terrascan, KICS, tfsec) runs in the task runner, a hook or CI; or a stack-neutral scanner (Semgrep, GitLab SAST, SonarQube). Comments, `echo` lines and lines that only install the tool do not count."
+fix:
+  human: "Run `trivy config --exit-code 1 .` in the `audit` target."
+  agent: "Add `trivy config --exit-code 1 --severity HIGH,CRITICAL .` to the audit target; list what it reports instead of ignoring it."
+refs:
+  - {url: "https://trivy.dev/latest/docs/coverage/iac/terraform/", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

@@ -1,0 +1,25 @@
+id: deps/locked-install/terraform
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+when: >
+  glob("*.tf").exists(f, !f.contains("/") && lines(f).exists(l, l.matches(r'^\s*(provider\s+"|backend\s+"|cloud\s*\{)'))) || glob("*.tofu").exists(f, !f.contains("/") && lines(f).exists(l, l.matches(r'^\s*(provider\s+"|backend\s+"|cloud\s*\{)')))
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: lockfile-readonly
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\b[^;&|]*\binit\b.*-lockfile=readonly') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\b[^;&|]*\binit\b.*-lockfile=readonly') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\b[^;&|]*\binit\b.*-lockfile=readonly') && !l.matches(params.skip))))
+      || workflows().exists(w, text(w).matches(r'TF_CLI_ARGS(_init)?:[^\n]*-lockfile=readonly'))
+message: "terraform init may rewrite the lock file"
+requirement: "A recipe or a CI step of a root module runs `terraform init -lockfile=readonly` (or sets it in `TF_CLI_ARGS_init`), which fails when .terraform.lock.hcl does not cover the configuration instead of adding to it."
+fix:
+  human: "Add `-lockfile=readonly` to the `terraform init` in the lint target and in CI."
+refs:
+  - {url: "https://developer.hashicorp.com/terraform/cli/commands/init", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

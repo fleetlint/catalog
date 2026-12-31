@@ -1,0 +1,17 @@
+id: repo/toolchain-pinned/helm
+kind: expr
+locate: '"mise.toml"'
+expr: >
+  ["", "../", "../../", "../../../"].exists(d, file(d + ".tool-versions") && scan(d + ".tool-versions", r'^\s*(helm)\s+\S*\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, ["mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml"].exists(n,
+       file(d + n) && scan(d + n, r'^\s*"?(helm)"?\s*=\s*[^#\n]*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + "devbox.json") && text(d + "devbox.json").matches(r'"(kubernetes-helm|helm)(@v?\d|"\s*:\s*("v?\d|\{[^}]*"version"\s*:\s*"v?\d))'))
+  || workflows().exists(w, text(w).matches(r'(?i)\bhelm[_-]version:\s*["\x27]?v?\d|azure/setup-helm@[^\n]*\n(\s+(with:|version-file:[^\n]*|token:[^\n]*|#[^\n]*)\n)*\s+version:\s*["\x27]?v?\d|(alpine/helm|helm/helm):v?\d'))
+message: "no Helm version is pinned"
+requirement: "The Helm version is pinned: `.tool-versions`/mise or `devbox.json` naming helm with a version, or a CI file that sets `HELM_VERSION`, azure/setup-helm's `version` or a versioned image."
+fix:
+  human: "Pin Helm in mise.toml (`helm = \"4.x.y\"`) or .tool-versions, or set HELM_VERSION in CI."
+refs:
+  - {url: "https://helm.sh/docs/topics/version_skew/", kind: spec}
+  - {url: "https://mise.jdx.dev/configuration.html", kind: spec}
+  - "https://fleetlint.org/stacks/#helm"

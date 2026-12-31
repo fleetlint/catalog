@@ -1,0 +1,18 @@
+id: repo/toolchain-pinned/swift
+kind: expr
+locate: '".swift-version"'
+expr: >
+  ["", "../", "../../", "../../../"].exists(d, file(d + ".tool-versions") && scan(d + ".tool-versions", r'^\s*(swift)\s+\S*\d').size() > 0)
+  || ["", "../", "../../", "../../../"].exists(d, ["mise.toml", ".mise.toml", ".config/mise.toml", ".config/mise/config.toml", "mise/config.toml"].exists(n,
+       file(d + n) && scan(d + n, r'^\s*"?(swift)"?\s*=\s*[^#\n]*\d').size() > 0))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + "devbox.json") && text(d + "devbox.json").matches(r'"(swift)(@v?\d|"\s*:\s*("v?\d|\{[^}]*"version"\s*:\s*"v?\d))'))
+  || ["", "../", "../../", "../../../"].exists(d, file(d + ".swift-version") && scan(d + ".swift-version", r'^\s*(swift-)?v?\d').size() > 0)
+  || workflows().exists(w, text(w).matches(r'(?i)\bswift[_-]version:\s*["\x27]?\d|\bxcode[_-]version:\s*["\x27]?\d|\bswift:\d|Xcode_\d'))
+message: "no Swift version is pinned"
+requirement: "The Swift version is pinned: `.swift-version` (read by swiftly), `.tool-versions`/mise or `devbox.json` naming swift with a version, or a CI file that sets `swift-version` or `xcode-version`, selects `Xcode_<version>.app` or uses a versioned swift image. swift-tools-version is a minimum and does not count."
+fix:
+  human: "Run `swiftly use 6.x.y` in the project, which writes .swift-version."
+refs:
+  - {url: "https://www.swift.org/swiftly/documentation/swiftly/", kind: spec}
+  - {url: "https://mise.jdx.dev/configuration.html", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

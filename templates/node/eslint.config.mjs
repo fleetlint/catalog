@@ -16,7 +16,7 @@ export default defineConfig(
   {
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
-      // Slop guards: a disable needs a reason, a TODO needs an owner or a deadline, no debugging output.
+      // Slop guards: a disable needs a reason, an open task in a comment needs an owner or a deadline, no debugging output.
       "@eslint-community/eslint-comments/require-description": "error",
       "@eslint-community/eslint-comments/no-unlimited-disable": "error",
       "unicorn/expiring-todo-comments": ["error", { allowWarningComments: false }],
@@ -36,5 +36,10 @@ export default defineConfig(
   {
     files: ["**/*.{js,mjs,cjs,jsx}"],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  // Tool configuration runs on import; that is its purpose.
+  {
+    files: ["*.config.{js,mjs,cjs,ts,mts,cts}"],
+    rules: { "unicorn/no-top-level-side-effects": "off" },
   },
 );

@@ -1,0 +1,31 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# `--with` takes the version uv.lock has, and adds the tool where the project does not list it.
+needs: pyproject.toml
+versions:
+  - {name: PIP_AUDIT_VERSION, value: 2.10.1, renovate: "datasource=pypi depName=pip-audit"}
+  - {name: DIFF_COVER_VERSION, value: 12.1.2, renovate: "datasource=pypi depName=diff-cover"}
+targets:
+  tools:
+    - uv sync --locked
+    - uv tool install diff-cover@${DIFF_COVER_VERSION}
+  fmt:
+    - uv run --with ruff ruff format .
+    - uv run --with ruff ruff check --fix .
+  lint:
+    - uv run --with ruff ruff format --check .
+    - uv run --with ruff ruff check .
+    - uv run --with mypy mypy .
+  test:
+    - uv run --with pytest pytest
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - uv run --with pytest --with pytest-cov pytest --cov=. --cov-report=xml:coverage/coverage.xml
+    - diff-cover coverage/coverage.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - uv export --quiet --locked --no-emit-project --output-file coverage/requirements.txt
+    - uvx pip-audit@${PIP_AUDIT_VERSION} --disable-pip --require-hashes -r coverage/requirements.txt
+  build: []
+  check-fast:
+    - uv run --with pytest pytest -x -q

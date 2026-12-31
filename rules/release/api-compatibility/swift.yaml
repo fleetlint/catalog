@@ -1,0 +1,22 @@
+id: release/api-compatibility/swift
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+when: file("Package.swift") && text("Package.swift").matches(r'\.library\(')
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: diagnose-api-breaking-changes
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bdiagnose-api-breaking-changes\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bdiagnose-api-breaking-changes\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bdiagnose-api-breaking-changes\b') && !l.matches(params.skip))))
+requirement: "A package with a library product runs `swift package diagnose-api-breaking-changes` against the previous tag."
+fix:
+  human: "Run `swift package diagnose-api-breaking-changes $(git describe --tags --abbrev=0)` in the release workflow."
+refs:
+  - {url: "https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/packagediagnoseapibreakingchanges/", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

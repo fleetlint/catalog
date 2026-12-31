@@ -1,0 +1,7 @@
+id: release/api-compatibility/elixir
+kind: expr
+when: "false"
+expr: "true"
+requirement: "No maintained tool compares the functions of a Hex package with its previous release."
+refs:
+  - {url: "https://fleetlint.org/stacks/#elixir", kind: convention}

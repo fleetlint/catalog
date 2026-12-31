@@ -1,0 +1,27 @@
+id: format/configured/ansible
+kind: outcome
+locate: '".ansible-lint"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: ansible-lint
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, ([".ansible-lint", ".ansible-lint.yml", ".ansible-lint.yaml", ".config/ansible-lint.yml", ".config/ansible-lint.yaml"] + [".yamllint", ".yamllint.yml", ".yamllint.yaml"]).exists(n, file(d + n)))
+  - name: formatter-run
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bansible-lint\b|\byamllint\b|\bprettier\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bansible-lint\b|\byamllint\b|\bprettier\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bansible-lint\b|\byamllint\b|\bprettier\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*(\bansible-lint\b|\byamllint\b|\bprettier\b)').size() > 0))
+message: "nothing checks the format of the YAML files"
+requirement: "ansible-lint (its `yaml` rule checks the format, `ansible-lint --fix` rewrites it), yamllint or Prettier is configured in the project or a parent directory, or runs in a hook, the task runner or CI."
+fix:
+  human: "Add .ansible-lint and run `ansible-lint --fix` in the `fmt` target."
+refs:
+  - {url: "https://docs.ansible.com/projects/lint/autofix/", kind: spec}
+  - "https://fleetlint.org/stacks/#ansible"

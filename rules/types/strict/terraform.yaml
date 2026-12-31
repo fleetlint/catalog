@@ -1,0 +1,26 @@
+id: types/strict/terraform
+kind: outcome
+title: The configuration is validated
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: terraform-validate
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\s+(run-all\s+|run\s+(--all\s+)?(--\s+)?)?validate\b|\b(terraform|tofu)_validate\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\s+(run-all\s+|run\s+(--all\s+)?(--\s+)?)?validate\b|\b(terraform|tofu)_validate\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\b(terraform|tofu|terragrunt)\s+(run-all\s+|run\s+(--all\s+)?(--\s+)?)?validate\b|\b(terraform|tofu)_validate\b') && !l.matches(params.skip))))
+      || ["", "../", "../../", "../../../"].exists(d, [".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml", ".lefthook.yml"].exists(n, file(d + n)
+           && scan(d + n, r'^\s*[^#\s].*(\b(terraform|tofu|terragrunt)\s+(run-all\s+|run\s+(--all\s+)?(--\s+)?)?validate\b|\b(terraform|tofu)_validate\b)').size() > 0))
+message: "nothing runs terraform validate"
+requirement: "`terraform validate` (or `tofu validate`) runs in a hook, the task runner or CI: it checks types, references and arguments against the provider schemas without reaching any API."
+rationale: "A wrong type or a misspelled argument otherwise fails in the plan, which needs credentials and a person waiting for it."
+fix:
+  human: "Run `terraform init -backend=false && terraform validate` in the `lint` target."
+refs:
+  - {url: "https://developer.hashicorp.com/terraform/cli/commands/validate", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

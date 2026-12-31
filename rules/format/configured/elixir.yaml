@@ -1,0 +1,18 @@
+id: format/configured/elixir
+kind: outcome
+locate: '".formatter.exs"'
+satisfiers:
+  - name: mix-format
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, file(d + ".formatter.exs"))
+message: "no .formatter.exs"
+requirement: "`.formatter.exs` is in the project or a parent directory; `mix format` without arguments formats the files it lists."
+fix:
+  human: "Add .formatter.exs (`fleetlint fix --apply` writes it) and run `mix format --check-formatted` in the `lint` target."
+  agent: "Add .formatter.exs from the template, import the settings of the dependencies that have some (`import_deps: [:ecto, :phoenix]`), and run `mix format` in a separate commit."
+  actions:
+    - template: elixir/formatter.exs
+      to: .formatter.exs
+refs:
+  - {url: "https://hexdocs.pm/mix/Mix.Tasks.Format.html", kind: spec}
+  - "https://fleetlint.org/stacks/#elixir"

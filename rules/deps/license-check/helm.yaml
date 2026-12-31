@@ -1,0 +1,7 @@
+id: deps/license-check/helm
+kind: expr
+when: "false"
+expr: "true"
+requirement: "A chart's dependencies are other charts, whose licenses no scanner reads."
+refs:
+  - {url: "https://fleetlint.org/stacks/#helm", kind: convention}

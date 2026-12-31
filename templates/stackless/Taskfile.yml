@@ -1,0 +1,23 @@
+# Task-runner contract for a repository without code: check is what the git hooks and CI run.
+# Add fmt, lint and test when there is something to format, lint or test.
+version: "3"
+%SWITCH%
+tasks:
+  default:
+    deps: [check-fast]
+
+  audit:
+    desc: secrets in the history
+    cmds:
+      - '%RUN%gitleaks git --no-banner .'
+
+  check-fast:
+    desc: before every commit
+    cmds:
+      - '%RUN%fleetlint check --fail-on error'
+
+  check:
+    desc: definition of green
+    cmds:
+      - task: audit
+      - '%RUN%fleetlint check --fail-on error'

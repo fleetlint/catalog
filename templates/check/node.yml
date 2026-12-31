@@ -1,4 +1,10 @@
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
-      - run: corepack enable   # package manager + version from package.json "packageManager"
+          node-version-file: .nvmrc # or .node-version, .tool-versions /^node(js)?\s/, mise.toml /^\s*node\s*=/, package.json /"(volta|engines|devEngines)"/; else node-version: "26"
+      - name: Package manager from package.json "packageManager" (Node 25 and later come without corepack)
+        env:
+          # renovate: datasource=npm depName=corepack
+          COREPACK_VERSION: 0.37.0
+        run: |
+          command -v corepack >/dev/null || npm install --global "corepack@${COREPACK_VERSION}"
+          corepack enable

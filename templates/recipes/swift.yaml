@@ -1,0 +1,23 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# An Xcode project without a Package.swift keeps the TODOs: its commands name a scheme and a destination.
+needs: Package.swift
+targets:
+  fmt:
+    - swift format --in-place --recursive .
+  lint:
+    - swift format lint --strict --recursive .
+    - swiftlint lint --strict
+  test:
+    - swift test $(test -f Package.resolved && echo --force-resolved-versions)
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - swift test --enable-code-coverage $(test -f Package.resolved && echo --force-resolved-versions)
+    - llvm-cov export -format=lcov -instr-profile "$(swift build --show-bin-path)/codecov/default.profdata" $(find "$(swift build --show-bin-path)" -type f -name "*Tests.so" -o -type f -name "*.xctest" | sed "2,\$s/^/-object /") > coverage/lcov.info
+    - diff-cover coverage/lcov.info --compare-branch=origin/main --fail-under=80
+  audit:
+    - trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+  build:
+    - swift build -c release $(test -f Package.resolved && echo --force-resolved-versions)
+  check-fast:
+    - swift test $(test -f Package.resolved && echo --force-resolved-versions)

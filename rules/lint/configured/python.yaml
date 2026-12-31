@@ -20,7 +20,7 @@ message: "no Python linter configuration (ruff, pylint or flake8)"
 requirement: "A Python linter is configured in the project or a parent directory: ruff (`[tool.ruff]` in pyproject.toml, or ruff.toml), pylint or flake8. Another linter is added with `accept:`."
 rationale: Untyped Python with default linting is where generated code hides most bugs.
 fix:
-  human: "Add [tool.ruff] to pyproject.toml; `fleetlint fix --apply` appends it and a `dev` dependency group with ruff and mypy (then `uv sync`)."
+  human: "Add [tool.ruff] to pyproject.toml; `fleetlint fix --apply` appends it and a `dev` dependency group with ruff, mypy, pytest and pytest-cov (then `uv sync`)."
   agent: "Add [tool.ruff] with the profile's rule selection to pyproject.toml; ratchet existing violations with `ruff check --add-noqa`."
   actions:
     - append: {file: pyproject.toml, template: python/ruff.toml, unless: '(?m)^\[tool\.ruff\]'}

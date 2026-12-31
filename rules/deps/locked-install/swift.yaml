@@ -1,0 +1,25 @@
+id: deps/locked-install/swift
+kind: outcome
+locate: 'taskrunner.file != "" ? taskrunner.file : "Makefile"'
+when: >
+  (file("Package.swift") && lines("Package.swift").exists(l, l.matches(r'^\s*[^/\s].*\burl:\s*"|^\s*url:\s*"|\.package\(\s*id:')))
+  || glob("*.xcodeproj/project.pbxproj").exists(f, text(f).contains("XCRemoteSwiftPackageReference"))
+params:
+  skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # A member scope also counts its parent directories' task runners.
+  runners: ["../Makefile", "../justfile", "../Justfile", "../Taskfile.yml", "../Taskfile.yaml",
+    "../../Makefile", "../../justfile", "../../Justfile", "../../Taskfile.yml", "../../Taskfile.yaml",
+    "../../../Makefile", "../../../justfile", "../../../Justfile", "../../../Taskfile.yml", "../../../Taskfile.yaml"]
+satisfiers:
+  - name: resolved-versions-only
+    expr: >
+      taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'\bswift\s+(build|test|package|run)\b[^;&|]*--(force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file)\b|\bxcodebuild\b[^;&|]*-(onlyUsePackageVersionsFromResolvedFile|disableAutomaticPackageResolution)\b') && !l.matches(params.skip)))
+      || params.runners.exists(f, file(f) && lines(f).exists(l, l.matches(r'\bswift\s+(build|test|package|run)\b[^;&|]*--(force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file)\b|\bxcodebuild\b[^;&|]*-(onlyUsePackageVersionsFromResolvedFile|disableAutomaticPackageResolution)\b') && !l.matches(params.skip)))
+      || workflows().exists(w, steps(w).exists(s, s.run.split("\n").exists(l, l.matches(r'\bswift\s+(build|test|package|run)\b[^;&|]*--(force-resolved-versions|disable-automatic-resolution|only-use-versions-from-resolved-file)\b|\bxcodebuild\b[^;&|]*-(onlyUsePackageVersionsFromResolvedFile|disableAutomaticPackageResolution)\b') && !l.matches(params.skip))))
+message: "builds may resolve other package versions than Package.resolved"
+requirement: "A recipe or a CI step builds with `--force-resolved-versions` (also spelled `--disable-automatic-resolution` or `--only-use-versions-from-resolved-file`), or runs xcodebuild with `-onlyUsePackageVersionsFromResolvedFile`, which fails when Package.resolved is out of date."
+fix:
+  human: "Add `--force-resolved-versions` to `swift build` and `swift test` in the check targets."
+refs:
+  - {url: "https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

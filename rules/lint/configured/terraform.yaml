@@ -1,0 +1,19 @@
+id: lint/configured/terraform
+kind: outcome
+locate: '".tflint.hcl"'
+satisfiers:
+  - name: tflint
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, file(d + ".tflint.hcl") || file(d + ".tflint.json"))
+message: "no TFLint configuration"
+requirement: "TFLint is configured: `.tflint.hcl` in the project or a parent directory. Another linter is added with `accept:`."
+rationale: "`terraform validate` accepts unused variables, missing version constraints and instance types that do not exist; the plan or the apply is where they show up."
+fix:
+  human: "Add .tflint.hcl with the recommended preset (`fleetlint fix --apply` writes it) and the ruleset of your cloud provider."
+  agent: "Add .tflint.hcl from the template, enable the ruleset plugin of the provider in use at a fixed version, run `tflint --init && tflint --recursive` and fix what it reports."
+  actions:
+    - template: terraform/tflint.hcl
+      to: .tflint.hcl
+refs:
+  - {url: "https://github.com/terraform-linters/tflint/blob/master/docs/user-guide/config.md", kind: spec}
+  - "https://fleetlint.org/stacks/#terraform--opentofu"

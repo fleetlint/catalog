@@ -1,0 +1,7 @@
+id: quality/coverage-threshold/terraform
+kind: expr
+when: "false"
+expr: "true"
+requirement: "`terraform test` does not measure coverage."
+refs:
+  - {url: "https://fleetlint.org/stacks/#terraform--opentofu", kind: convention}

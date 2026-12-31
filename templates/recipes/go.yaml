@@ -1,0 +1,30 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+versions:
+  - {name: GOLANGCI_VERSION, value: v2.16.0, renovate: "datasource=go depName=github.com/golangci/golangci-lint/v2"}
+  - {name: GOVULNCHECK_VERSION, value: v1.11.0, renovate: "datasource=go depName=golang.org/x/vuln"}
+  - {name: GOCOVER_COBERTURA_VERSION, value: v1.6.0, renovate: "datasource=go depName=github.com/boumenot/gocover-cobertura"}
+targets:
+  tools:
+    - go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_VERSION}
+    - go install golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}
+    - go install github.com/boumenot/gocover-cobertura@${GOCOVER_COBERTURA_VERSION}
+  fmt:
+    - golangci-lint fmt
+  lint:
+    - golangci-lint fmt --diff
+    - golangci-lint run
+  test:
+    - go test -race ./...
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - go test -coverprofile=coverage/cover.out ./...
+    - gocover-cobertura < coverage/cover.out > coverage/cobertura.xml
+    - diff-cover coverage/cobertura.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - govulncheck ./...
+    - go mod tidy -diff
+  build:
+    - go build ./...
+  check-fast:
+    - go test -short ./...

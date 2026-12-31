@@ -1,0 +1,13 @@
+id: deps/forks-documented/swift
+kind: expr
+when: grep("Package.swift", r'^\s*[^/\s].*\b(branch|revision):\s*"').size() > 0
+foreach: grep("Package.swift", r'^\s*[^/\s].*\b(branch|revision):\s*"')
+expr: >
+  item.text.matches(r'\s//\s*\S')
+  || exists("FORKS.md") || exists("docs/FORKS.md") || exists("docs/forks.md")
+  || grep("README.md", r'^#+ .*\b(forks?|vendored|patched|patches)\b').size() > 0
+  || grep("docs/**/*.md", r'^#+ .*\b(forks?|vendored|patched|patches)\b').size() > 0
+requirement: "A package dependency on a `branch:` or `revision:` (a fork or an unreleased state) is documented in a comment on its line, in FORKS.md or in a Forks section."
+refs:
+  - {url: "https://docs.swift.org/swiftpm/documentation/packagedescription/", kind: spec}
+  - "https://fleetlint.org/stacks/#swift"

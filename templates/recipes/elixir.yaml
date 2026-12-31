@@ -1,0 +1,27 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# Credo runs as an escript, so it works before it is a dependency.
+versions:
+  - {name: CREDO_VERSION, value: 1.7.19, renovate: "datasource=hex depName=credo"}
+targets:
+  tools:
+    - mix local.hex --force && mix local.rebar --force
+    - mix deps.get --check-locked
+    - mix escript.install --force hex credo ${CREDO_VERSION}
+  fmt:
+    - mix format
+  lint:
+    - mix format --check-formatted
+    - mix compile --warnings-as-errors
+    - mix deps.unlock --check-unused
+    - PATH="$HOME/.mix/escripts:$PATH" credo --strict
+  test:
+    - mix test
+  cover:
+    - mix test --cover
+  audit:
+    - mix hex.audit
+  build:
+    - MIX_ENV=prod mix compile --warnings-as-errors
+  check-fast:
+    - mix test --stale

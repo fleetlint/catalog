@@ -1,0 +1,19 @@
+id: lint/configured/ansible
+kind: outcome
+locate: '".ansible-lint"'
+satisfiers:
+  - name: ansible-lint
+    expr: >
+      ["", "../", "../../", "../../../"].exists(d, [".ansible-lint", ".ansible-lint.yml", ".ansible-lint.yaml", ".config/ansible-lint.yml", ".config/ansible-lint.yaml"].exists(n, file(d + n)))
+message: "no ansible-lint configuration"
+requirement: "ansible-lint is configured in the project or a parent directory: `.ansible-lint` (also with .yml or .yaml) or `.config/ansible-lint.yml`."
+rationale: "Ansible runs a task that ignores errors, a shell command that is not idempotent and a module that no longer exists alike, until it reaches the host."
+fix:
+  human: "Add .ansible-lint with a profile (`fleetlint fix --apply` writes it)."
+  agent: "Add .ansible-lint from the template, run ansible-lint, fix what it reports; put rules that cannot be fixed now in `warn_list` with a reason."
+  actions:
+    - template: ansible/ansible-lint.yml
+      to: .ansible-lint
+refs:
+  - {url: "https://docs.ansible.com/projects/lint/configuring/", kind: spec}
+  - "https://fleetlint.org/stacks/#ansible"

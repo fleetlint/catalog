@@ -1,0 +1,7 @@
+id: deps/license-check/terraform
+kind: expr
+when: "false"
+expr: "true"
+requirement: "Providers and modules are downloaded by the person running Terraform and not shipped with the configuration; no scanner reads their licenses."
+refs:
+  - {url: "https://fleetlint.org/stacks/#terraform--opentofu", kind: convention}

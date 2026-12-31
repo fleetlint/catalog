@@ -1,0 +1,7 @@
+id: helm
+title: Helm
+refs: ["https://fleetlint.org/stacks/#helm"]
+detect:
+  - {file: Chart.yaml}
+devcontainer: {feature: "ghcr.io/devcontainers/features/kubectl-helm-minikube:1"}
+lockfile_maintenance: true
