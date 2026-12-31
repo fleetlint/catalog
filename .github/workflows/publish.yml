@@ -35,7 +35,7 @@ jobs:
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: "1.27"   # what fleetlint needs; the job builds nothing else
           cache: false   # a release build reads no cache a pull request could have written
       - name: fleetlint, to load what was published
         env:
