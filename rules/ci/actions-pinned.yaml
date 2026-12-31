@@ -20,7 +20,7 @@ expr: >
     ? (item.kind == "remote"
         ? [dyn(yaml(item.path)["include"])].exists(inc, (type(inc) == list ? inc : [inc]).exists(e,
             type(e) == map && "remote" in e && e.remote == item.target && "integrity" in e))
-        : item.ref.matches("^[0-9a-f]{40}$"))
+        : item.ref.matches(r"^([0-9a-f]{40}|\$CI_COMMIT_SHA|\$\{CI_COMMIT_SHA\})$"))
     : (item.match.startsWith("./")
         || (item.match.startsWith("docker://") ? item.match.contains("@sha256:") : item.match.matches("@[0-9a-f]{40}$")))
 message: "reference is not pinned to a commit SHA or digest"
@@ -28,8 +28,8 @@ requirement: >
   Every `uses:` reference in a GitHub, Gitea or Forgejo workflow is pinned to a full 40-character commit
   SHA with a version comment; a `docker://` image is pinned by `@sha256:` digest; local actions
   (`./path`) are exempt. In GitLab CI, a `project` include has a commit SHA as `ref:`, a `component` a
-  commit SHA as its version, and a `remote` include an `integrity:` hash; `local` and `template`
-  includes are exempt.
+  commit SHA as its version (`$CI_COMMIT_SHA`, the pipeline's own commit, counts), and a `remote`
+  include an `integrity:` hash; `local` and `template` includes are exempt.
 rationale: A tag or branch can be moved; a SHA cannot. Pinning is what makes a pipeline reproducible and tamper-evident.
 fix:
   human: "Run `pinact run` for Actions workflows; pin GitLab includes to commit SHAs. Let Renovate keep the pins current."

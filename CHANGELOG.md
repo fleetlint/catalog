@@ -5,6 +5,10 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- `ci/actions-pinned` accepts `$CI_COMMIT_SHA` as the version of a GitLab include: it is the commit the pipeline runs on, which is how a component project tests itself.
+
 ## [0.9.0] - 2026-12-31
 
 ### Added
