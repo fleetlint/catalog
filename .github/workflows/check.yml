@@ -52,7 +52,7 @@ jobs:
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       - name: fleetlint (the check target runs it; pin the version you use)
         run: |
-          go install github.com/fleetlint/fleetlint/cmd/fleetlint@472ecfa8e75816684339109d2bf18b85cd304cb1   # fleetlint v0.10.0, whose grammar .fleetlint.yaml uses
+          go install github.com/fleetlint/fleetlint/cmd/fleetlint@3ec96ee1bc96944d4d3472bb775c3d2baacd574a   # fleetlint v0.12.0
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - run: make check
 

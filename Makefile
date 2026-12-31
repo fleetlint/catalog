@@ -8,6 +8,8 @@ SHELL := bash
 GOLANGCI_VERSION    ?= v2.16.0
 # renovate: datasource=go depName=golang.org/x/vuln
 GOVULNCHECK_VERSION ?= v1.11.0
+# renovate: datasource=go depName=github.com/rhysd/actionlint
+ACTIONLINT_VERSION  ?= v1.7.12
 # Tools are built with this module's toolchain: golangci-lint refuses code that targets a newer Go than it was built with.
 TOOLCHAIN := $(shell go env GOVERSION)
 
@@ -19,14 +21,16 @@ help: ## list targets
 tools: ## install the pinned tools (gitleaks and fleetlint come from their own installers)
 	GOTOOLCHAIN=$(TOOLCHAIN) go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_VERSION)
 	GOTOOLCHAIN=$(TOOLCHAIN) go install golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION)
+	GOTOOLCHAIN=$(TOOLCHAIN) go install github.com/rhysd/actionlint/cmd/actionlint@$(ACTIONLINT_VERSION)
 
 fmt: ## format in place
 	golangci-lint fmt
 
-lint: ## format check, linters, vet
+lint: ## format check, linters, vet, workflows
 	golangci-lint fmt --diff
 	golangci-lint run
 	go vet ./...
+	actionlint
 
 test: ## the presence test for presets and templates
 	go test -race ./...
