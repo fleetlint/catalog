@@ -1,14 +1,20 @@
   - repo: local
     hooks:
-      - id: checkstyle
-        name: checkstyle
-        entry: ./mvnw -q -B -o checkstyle:check
+      - id: java-format
+        name: java format (Spotless where the build has it, else google-java-format)
+        entry: >-
+          bash -c 'if [ -f pom.xml ]; then m=$(test -x mvnw && echo ./mvnw || echo mvn);
+          "$m" -q -B $(grep -qs spotless pom.xml && echo spotless:check || echo com.spotify.fmt:fmt-maven-plugin:2.29:check);
+          elif grep -rqs --include="*.gradle*" spotless .; then ./gradlew spotlessCheck --quiet; fi'
         language: system
         files: \.java$
         pass_filenames: false
-      - id: spotless
-        name: spotless (format check)
-        entry: ./mvnw -q -B -o spotless:check
+      - id: checkstyle
+        name: checkstyle
+        entry: >-
+          bash -c 'if [ -f pom.xml ]; then m=$(test -x mvnw && echo ./mvnw || echo mvn);
+          "$m" -q -B org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check -Dcheckstyle.config.location=config/checkstyle/checkstyle.xml -Dcheckstyle.violationSeverity=warning -Dcheckstyle.consoleOutput=true;
+          elif grep -rqs --include="*.gradle*" checkstyle .; then ./gradlew checkstyleMain --quiet; fi'
         language: system
-        files: \.(java|xml|kt)$
+        files: \.java$
         pass_filenames: false

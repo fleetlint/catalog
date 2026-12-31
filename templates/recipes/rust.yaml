@@ -1,5 +1,6 @@
 # Commands `fleetlint fix` writes for the contract targets of a new task runner file.
 # A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+members: {files: [Cargo.toml], contains: '(?m)^\[workspace'}
 versions:
   - {name: CARGO_LLVM_COV_VERSION, value: 0.9.4, renovate: "datasource=crate depName=cargo-llvm-cov"}
   - {name: CARGO_AUDIT_VERSION, value: 0.23.0, renovate: "datasource=crate depName=cargo-audit"}

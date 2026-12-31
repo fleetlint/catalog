@@ -1,0 +1,18 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# The test follows the links inside the built site; links to other sites are left out, so it needs no network.
+versions:
+  - {name: LINKINATOR_VERSION, value: 8.1.0, renovate: "datasource=npm depName=linkinator"}
+targets:
+  fmt: []
+  lint:
+    - hugo --quiet --noBuildLock --panicOnWarning --destination "$(mktemp -d)"
+  test:
+    - mkdir -p build && echo "*" > build/.gitignore
+    - rm -rf build/site && hugo --quiet --noBuildLock --panicOnWarning --baseURL / --destination build/site
+    - npx --yes linkinator@${LINKINATOR_VERSION} build/site --recurse --silent --skip "^https?://(?!localhost|127[.]|[[])"
+  cover: []
+  audit: []
+  build:
+    - rm -rf public && hugo --quiet --noBuildLock --minify --destination public
+  check-fast: []

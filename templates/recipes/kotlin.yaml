@@ -1,0 +1,20 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# For a Gradle build inside a repository with another task runner; on its own it has `./gradlew check`.
+# `check` runs the tests and every plugin that is applied (detekt, ktlint, Spotless, Android Lint), and nothing twice.
+# Coverage depends on the plugin (Kover, JaCoCo), so that target stays to be filled in.
+needs: gradlew
+members: {files: [settings.gradle.kts, settings.gradle], contains: '\binclude\b'}
+targets:
+  fmt:
+    - if grep -rqs --include="*.gradle*" --include="*.toml" spotless .; then ./gradlew spotlessApply; fi
+  lint:
+    - ./gradlew check
+  test:
+    - ./gradlew check
+  audit:
+    - trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+  build:
+    - ./gradlew assemble
+  check-fast:
+    - ./gradlew check

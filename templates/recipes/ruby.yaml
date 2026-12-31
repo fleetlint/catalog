@@ -1,0 +1,26 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# Tests are RSpec when there is a spec/ directory, else `rake test`. SimpleCov comes from coverage/gems, so the Gemfile does not need it.
+needs: Gemfile
+versions:
+  - {name: BUNDLER_AUDIT_VERSION, value: 0.9.3, renovate: "datasource=rubygems depName=bundler-audit"}
+  - {name: SIMPLECOV_COBERTURA_VERSION, value: 4.0.0, renovate: "datasource=rubygems depName=simplecov-cobertura"}
+targets:
+  tools:
+    - BUNDLE_FROZEN=true bundle install
+  fmt:
+    - bundle exec rubocop --autocorrect
+  lint:
+    - bundle exec rubocop
+  test:
+    - bundle exec $(test -d spec && echo rspec || echo rake test)
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - gem install --silent --no-document --install-dir coverage/gems simplecov-cobertura -v ${SIMPLECOV_COBERTURA_VERSION}
+    - 'bundle exec ruby -Ilib -Itest $(printf -- "-I%s " coverage/gems/gems/*/lib) -rsimplecov -rsimplecov-cobertura -e "SimpleCov.start { formatter SimpleCov::Formatter::CoberturaFormatter }; File.directory?(\"spec\") ? (ARGV << \"spec\"; load(Gem.bin_path(\"rspec-core\", \"rspec\"))) : Dir[\"./test/**/*_test.rb\"].each { |f| require f }"'
+    - diff-cover coverage/coverage.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - gem exec -g bundler-audit -v ${BUNDLER_AUDIT_VERSION} bundle-audit check --update
+  build: []
+  check-fast:
+    - bundle exec $(test -d spec && echo rspec || echo rake test)

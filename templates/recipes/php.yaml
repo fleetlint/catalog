@@ -1,0 +1,23 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# Coverage needs the pcov or Xdebug extension; the check workflow brings pcov.
+targets:
+  tools:
+    - composer install --no-interaction --prefer-dist
+  fmt:
+    - vendor/bin/php-cs-fixer fix
+  lint:
+    - composer validate --strict --no-check-publish
+    - vendor/bin/php-cs-fixer fix --dry-run --diff
+    - vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+  test:
+    - $(test -x vendor/bin/pest && echo vendor/bin/pest || echo vendor/bin/phpunit)
+  cover:
+    - mkdir -p coverage && echo "*" > coverage/.gitignore
+    - $(test -x vendor/bin/pest && echo vendor/bin/pest || echo vendor/bin/phpunit) --coverage-cobertura coverage/cobertura.xml
+    - diff-cover coverage/cobertura.xml --compare-branch=origin/main --fail-under=80
+  audit:
+    - composer audit
+  build: []
+  check-fast:
+    - $(test -x vendor/bin/pest && echo vendor/bin/pest || echo vendor/bin/phpunit)

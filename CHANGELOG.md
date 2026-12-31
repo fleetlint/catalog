@@ -8,7 +8,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 ### Added
 
 - **Five stacks:** `terraform` (Terraform and OpenTofu), `helm`, `ansible`, `swift` and `elixir`, each with its detection, its implementations of the per-stack capabilities (where a stack has nothing to check, the rule says why), hooks, check workflow, lint configuration and dev container.
-- `templates/recipes/`: the commands of a stack for the task-runner targets, for Go, Node, Python, Rust and the five new stacks. fleetlint 0.12 and later write them into a new Makefile, justfile or Taskfile in place of the TODOs; older versions ignore the directory.
+- `templates/recipes/`: the commands of a stack for the task-runner targets, for every stack. fleetlint 0.12 and later write them into a new Makefile, justfile or Taskfile in place of the TODOs; older versions ignore the directory.
 - `templates/node/scripts.json`: the npm scripts for the same targets, which fleetlint 0.12 and later add to package.json where they are missing.
 - `templates/stackless/`: short runner files for a repository without code.
 - `ci/check-once` (info): per CI system, at most one workflow runs the whole `check` on a pull request, and at most one on a push to the default branch. Workflows for tags or for some paths, and jobs whose `if:` looks at the event or the ref, are not counted.
@@ -25,6 +25,9 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 ### Fixed
 
 - The generated ESLint configuration passes its own rules, and the ruff configuration allows `assert` in test files outside `tests/` too.
+- The Java and Kotlin hooks run a formatter, Checkstyle and detekt the way the build has them: before, every commit failed in a build without the Spotless or detekt plugin, and in a Gradle build with the Java hooks. The Java check workflow no longer fails for want of a pom.xml.
+- `lint/configured/java` accepts Checkstyle run by the task runner or CI with a committed configuration.
+- `Directory.Build.props` turns NuGet lockfiles on, and the gems added to a Gemfile follow RuboCop's quotes.
 - The generated hooks no longer parse the YAML files in `templates/` directories, which are Helm or Jinja templates.
 
 ## [0.8.0] - 2026-11-14

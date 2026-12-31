@@ -1,0 +1,27 @@
+# Commands `fleetlint fix` writes for the contract targets of a new task runner file.
+# A target with no commands has nothing to do for this stack; a target left out keeps its TODO.
+# For Maven, with the wrapper when there is one. A plugin named by its coordinates needs no entry in pom.xml;
+# Spotless is used where pom.xml has it. A Gradle build has `./gradlew check` instead.
+needs: pom.xml
+members: {files: [pom.xml], contains: '<module>'}
+versions:
+  - {name: FMT_PLUGIN_VERSION, value: "2.29", renovate: "datasource=maven depName=com.spotify.fmt:fmt-maven-plugin"}
+  - {name: CHECKSTYLE_PLUGIN_VERSION, value: 3.6.0, renovate: "datasource=maven depName=org.apache.maven.plugins:maven-checkstyle-plugin"}
+  - {name: JACOCO_VERSION, value: 0.8.16, renovate: "datasource=maven depName=org.jacoco:jacoco-maven-plugin"}
+targets:
+  fmt:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp $(grep -qs spotless pom.xml && echo spotless:apply || echo com.spotify.fmt:fmt-maven-plugin:${FMT_PLUGIN_VERSION}:format)
+  lint:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp $(grep -qs spotless pom.xml && echo spotless:check || echo com.spotify.fmt:fmt-maven-plugin:${FMT_PLUGIN_VERSION}:check)
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp org.apache.maven.plugins:maven-checkstyle-plugin:${CHECKSTYLE_PLUGIN_VERSION}:check -Dcheckstyle.config.location=config/checkstyle/checkstyle.xml -Dcheckstyle.violationSeverity=warning -Dcheckstyle.consoleOutput=true
+  test:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp test
+  cover:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp org.jacoco:jacoco-maven-plugin:${JACOCO_VERSION}:prepare-agent test org.jacoco:jacoco-maven-plugin:${JACOCO_VERSION}:report
+    - diff-cover $(find . -path "*/target/site/jacoco/jacoco.xml") --src-roots $(find . -path "*/src/main/java" -type d) --compare-branch=origin/main --fail-under=80
+  audit:
+    - trivy fs --scanners vuln --exit-code 1 --severity HIGH,CRITICAL .
+  build:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp package -DskipTests
+  check-fast:
+    - $(test -x mvnw && echo ./mvnw || echo mvn) -B -ntp test
