@@ -16,6 +16,7 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ### Changed
 
+- **Compatibility:** a repository that pins this version (`catalog: {version: ...}` or `{oci: ...}`) needs fleetlint 0.11.0 or newer: the catalog has more than the 512 files older versions read. Update fleetlint before the pin.
 - A repository without a stack needs less: `taskrunner/targets` asks for `check` only (`params.required_without_code`), `taskrunner/check-composition` for lint and test only where those targets exist, `changelog/present` applies when it releases something, and `repo/dev-environment` when `facts.container` is set.
 - `repo/dev-environment` no longer counts a `tools` target that is still the template's TODO line.
 - The check workflows name the version file to use when the first choice is missing, in a comment that fleetlint 0.12 and later act on. The Node workflow installs corepack where Node comes without it (25 and later).

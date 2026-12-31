@@ -9,9 +9,9 @@ shift
 cd "$(dirname "$0")/.."
 files=(aliases.yaml)
 while IFS= read -r f; do files+=("$f"); done < <(find artifacts presets rules stacks templates -type f | LC_ALL=C sort)
-# fleetlint reads at most 512 files from an artifact.
-if (( ${#files[@]} > 512 )); then
-  echo "oci-push: ${#files[@]} files; fleetlint reads at most 512 from an artifact" >&2
+# fleetlint reads at most 1024 files from an artifact (512 before 0.11.0).
+if ((${#files[@]} > 1024)); then
+  echo "oci-push: ${#files[@]} files; fleetlint reads at most 1024 from an artifact" >&2
   exit 1
 fi
 oras push "$@" --artifact-type application/vnd.fleetlint.catalog.source.v1 \
