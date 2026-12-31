@@ -50,10 +50,18 @@ jobs:
           pipx install "diff-cover==${DIFF_COVER_VERSION}"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-      - name: fleetlint (the check target runs it; pin the version you use)
+      - name: fleetlint (the check target runs it), pinned and checksum-verified
+        env:
+          # renovate: datasource=github-releases depName=fleetlint/fleetlint
+          FLEETLINT_VERSION: v0.12.0
         run: |
-          go install github.com/fleetlint/fleetlint/cmd/fleetlint@3ec96ee1bc96944d4d3472bb775c3d2baacd574a   # fleetlint v0.12.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          set -euo pipefail
+          v=${FLEETLINT_VERSION#v}
+          base="https://github.com/fleetlint/fleetlint/releases/download/${FLEETLINT_VERSION}"
+          curl -sSfLO "${base}/fleetlint_${v}_linux_amd64.tar.gz"
+          curl -sSfL "${base}/checksums.txt" | grep " fleetlint_${v}_linux_amd64.tar.gz$" | sha256sum -c -
+          tar -xzf "fleetlint_${v}_linux_amd64.tar.gz" -C "$HOME/.local/bin" fleetlint
+          rm "fleetlint_${v}_linux_amd64.tar.gz"
       - run: make check
 
   # The artifact a tag publishes (publish.yml), built and loaded on every
