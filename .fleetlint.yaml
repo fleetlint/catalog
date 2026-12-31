@@ -1,13 +1,24 @@
-# .fleetlint.yaml: the catalog is checked with the rules it defines.
 version: 1
 extends:
   - fleetlint:recommended
 facts:
   tier: 1
   visibility: public
-  container: none       # data and one Go test: the gates run on the machine
-scopes: []              # the templates are files for other repositories, not projects of this one
+  container: none
+  artifacts: # the GitHub release has notes only; the signed OCI artifact is the release
+    - kind: oci-artifact
+      name: .github/workflows/publish.yml
+      workflows: [.github/workflows/publish.yml]
+scopes: [] # the templates are files for other repositories, not projects of this one
 overrides:
-  quality/coverage-threshold:
-    enabled: false
-    reason: "the module is data plus one embed declaration; there is no code to cover"
+  changelog/generator-configured: { enabled: false, reason: "the changelog is written by hand; the release notes are its section" }
+  ci/sast: { enabled: false, reason: "the module is data plus one embed declaration" }
+  deps/license-check: { enabled: false, reason: "one dependency, used by the tests only" }
+  docs/adr-directory: { enabled: false, reason: "the decisions on rules and catalogs are recorded in fleetlint/fleetlint, docs/adr" }
+  quality/coverage-threshold: { enabled: false, reason: "the module is data plus one embed declaration; there is no code to cover" }
+  quality/duplication-gate: { enabled: false, reason: "the module is data plus one embed declaration" }
+  quality/mutation-gate: { enabled: false, reason: "the module is data plus one embed declaration; there is no code to mutate" }
+  release/api-compatibility: { enabled: false, reason: "the Go API is one embedded file system; fleetlint tests every catalog version it takes" }
+exceptions:
+  - rule: release/checksums
+    reason: a release has no files; the OCI artifact is signed and pinned by its digest
