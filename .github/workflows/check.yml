@@ -53,7 +53,7 @@ jobs:
       - name: fleetlint (the check target runs it), pinned and checksum-verified
         env:
           # renovate: datasource=github-releases depName=fleetlint/fleetlint
-          FLEETLINT_VERSION: v0.12.0
+          FLEETLINT_VERSION: v0.13.0
         run: |
           set -euo pipefail
           v=${FLEETLINT_VERSION#v}
@@ -85,7 +85,7 @@ jobs:
       - uses: oras-project/setup-oras@7aaaa39a92a58d993bf61fb110ec1fe52ce4b965 # v2.0.5
       - name: fleetlint, to load the artifact
         env:
-          FLEETLINT_REF: 43724d3562bb7fe90515bbf73e57a7bf3cf440d7   # fleetlint v0.11.1; 0.11.0 is the oldest that reads this many files
+          FLEETLINT_REF: da992e976f7d90fa7a8038543c2b369e1b248151   # fleetlint v0.13.0, the oldest that reads engine level 8
         run: |
           go install "github.com/fleetlint/fleetlint/cmd/fleetlint@${FLEETLINT_REF}"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"

@@ -15,6 +15,7 @@ Engine level 8: needs fleetlint 0.13.0 or newer (stack keys `not_in`, `unless_ro
 ### Fixed
 
 - The environments of a Hugo site (`config/production/hugo.toml`) are no subprojects of their own.
+- `deps/license-check` for Go recognises `go run github.com/google/go-licenses/v2@v2.0.1 check`, the command with its version.
 - `ci/actions-pinned` accepts `$CI_COMMIT_SHA` as the version of a GitLab include: it is the commit the pipeline runs on, which is how a component project tests itself.
 
 ## [0.9.0] - 2026-12-31

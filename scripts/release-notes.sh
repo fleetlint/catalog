@@ -20,6 +20,7 @@ case $engine in
   5) needs=0.6.0 ;;
   6) needs=0.7.0 ;;
   7) needs=0.8.0 ;;
+  8) needs=0.13.0 ;;
   *)
     echo "release-notes.sh: no fleetlint version known for engine level '$engine'" >&2
     exit 1
