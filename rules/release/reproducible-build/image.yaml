@@ -19,7 +19,7 @@ satisfiers:
       || (taskrunner.kind == "make" && scan(taskrunner.file, r'^\s*(export\s+)?SOURCE_DATE_EPOCH\s*[:?]?=').size() > 0))
 requirement: "The image build fixes its timestamps: `SOURCE_DATE_EPOCH` is set for the build and its output sets `rewrite-timestamp=true`, in the workflow that pushes the image, the task runner, the GoReleaser configuration or a bake or compose file. The variable alone is not enough: it dates the image's metadata, while the files in the layers keep the time of the build."
 fix:
-  human: "Export `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)` before the build step and add `rewrite-timestamp=true` to the output: `outputs: type=image,push=true,rewrite-timestamp=true` for docker/build-push-action, `flags: [\"--output=type=image,rewrite-timestamp=true\"]` under `dockers_v2` in GoReleaser."
+  human: "Export `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)` before the build step and add `rewrite-timestamp=true` to the output: `outputs: type=image,rewrite-timestamp=true` next to `push: true` for docker/build-push-action, `flags: [\"--output=type=image,rewrite-timestamp=true\"]` under `dockers_v2` in GoReleaser."
 refs:
   - {url: "https://docs.docker.com/build/ci/github-actions/reproducible-builds/", kind: guidance}
   - {url: "https://reproducible-builds.org/docs/source-date-epoch/", kind: spec}

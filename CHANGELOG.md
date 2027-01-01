@@ -9,6 +9,10 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 - `release/reproducible-build` for images asks for `rewrite-timestamp=true` next to `SOURCE_DATE_EPOCH`: with the variable alone, two builds of one commit still differ. It also reads `.goreleaser.yaml`, bake and compose files.
 
+### Fixed
+
+- An image that docker/build-push-action pushes through `outputs` (`push=true` or `type=registry`) is detected as published.
+
 ## [0.10.0] - 2027-01-01
 
 Engine level 8: needs fleetlint 0.13.0 or newer (stack keys `not_in`, `unless_root`, `source`, `infrastructure`, `release`, `post_update_options`, `lockfile_notes`).
