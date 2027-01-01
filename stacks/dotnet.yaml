@@ -6,8 +6,9 @@ detect:
   - {file: Directory.Build.props}
   - {glob: "*.sln"}
   - {glob: "*.slnx"}
-  - {glob: "*.csproj"}
-  - {glob: "*.fsproj"}
+  - {glob: "*.csproj", unless_root: [{glob: "*.sln"}, {glob: "*.slnx"}]}   # a solution at the root builds it
+  - {glob: "*.fsproj", unless_root: [{glob: "*.sln"}, {glob: "*.slnx"}]}   # a solution at the root builds it
 devcontainer: {feature: "ghcr.io/devcontainers/features/dotnet:1"}
 run_image: "mcr.microsoft.com/devcontainers/dotnet:9.0"
 lockfile_maintenance: true
+source: [.cs, .fs]

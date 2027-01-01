@@ -5,3 +5,4 @@ detect:
   - {file: Chart.yaml}
 devcontainer: {feature: "ghcr.io/devcontainers/features/kubectl-helm-minikube:1"}
 lockfile_maintenance: true
+infrastructure: true   # second next to a stack with code of its own

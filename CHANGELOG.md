@@ -5,8 +5,16 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+Engine level 8: needs fleetlint 0.13.0 or newer (stack keys `not_in`, `unless_root`, `source`, `infrastructure`, `release`, `post_update_options`, `lockfile_notes`).
+
+### Changed
+
+- The stacks say what fleetlint had built in about them: what the root's build covers (.NET solutions, CMake), their source files, which ones describe infrastructure, how they release, Renovate's options and what to run after new packages.
+- Rules that read source code also read Elixir (`.ex`, `.exs`) and Terraform (`.tf`, `.tofu`) files.
+
 ### Fixed
 
+- The environments of a Hugo site (`config/production/hugo.toml`) are no subprojects of their own.
 - `ci/actions-pinned` accepts `$CI_COMMIT_SHA` as the version of a GitLab include: it is the commit the pipeline runs on, which is how a component project tests itself.
 
 ## [0.9.0] - 2026-12-31

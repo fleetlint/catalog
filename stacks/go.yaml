@@ -7,3 +7,6 @@ detect:
   - {glob: "*.go", with: [go.mod]}
 devcontainer: {feature: "ghcr.io/devcontainers/features/go:1"}
 run_image: "mcr.microsoft.com/devcontainers/go:1"
+source: [.go]
+release: goreleaser
+post_update_options: [gomodTidy]   # Renovate tidies go.sum after an update

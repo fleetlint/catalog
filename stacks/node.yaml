@@ -6,3 +6,6 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/node:1"}
 run_image: "mcr.microsoft.com/devcontainers/javascript-node:22"
 lockfile_maintenance: true
+source: [.ts, .tsx, .js, .jsx, .mjs, .cjs, .vue, .svelte]
+lockfile_notes:
+  - {file: package.json, contains: ependencies, note: "has new devDependencies: run the package manager's install and commit the lockfile with it"}

@@ -6,3 +6,4 @@ detect:
 devcontainer: {image: "ghcr.io/cirruslabs/flutter:stable"}
 run_image: "ghcr.io/cirruslabs/flutter:stable"
 lockfile_maintenance: true
+source: [.dart]

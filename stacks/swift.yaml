@@ -8,3 +8,4 @@ detect:
 # No dev container feature installs Swift; the image brings it, without make.
 devcontainer: {image: "swift:6.4", feature: "ghcr.io/devcontainers-extra/features/apt-get-packages:1", options: {packages: make}}
 run_image: "swift:6.4"
+source: [.swift]

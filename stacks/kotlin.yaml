@@ -11,3 +11,4 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/java:1", options: {installGradle: true}}
 run_image: "mcr.microsoft.com/devcontainers/java:21"
 lockfile_maintenance: true
+source: [.kt, .kts]
