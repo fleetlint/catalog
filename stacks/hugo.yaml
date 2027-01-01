@@ -1,10 +1,11 @@
 id: hugo
 title: Hugo / static sites
 refs: ["https://fleetlint.org/stacks/#hugo--static-sites"]
+# config/<environment>/ holds settings of the site above, not a site.
 detect:
-  - {file: hugo.toml}
-  - {file: hugo.yaml}
-  - {file: hugo.json}
+  - {file: hugo.toml, not_in: ["config/*"]}
+  - {file: hugo.yaml, not_in: ["config/*"]}
+  - {file: hugo.json, not_in: ["config/*"]}
   - {file: config/_default/hugo.toml}
   - {file: config/_default/hugo.yaml}
   - {file: config/_default/config.toml}

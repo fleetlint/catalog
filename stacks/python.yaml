@@ -8,3 +8,6 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/python:1"}
 run_image: "mcr.microsoft.com/devcontainers/python:3"
 lockfile_maintenance: true
+source: [.py]
+lockfile_notes:
+  - {file: pyproject.toml, contains: '\[dependency-groups\]', note: "has a new dependency group: run `uv sync` and commit uv.lock with it"}

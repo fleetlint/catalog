@@ -7,3 +7,6 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/ruby:1"}
 run_image: "mcr.microsoft.com/devcontainers/ruby:3"
 lockfile_maintenance: true
+source: [.rb]
+lockfile_notes:
+  - {file: Gemfile, note: "has new gems: run `bundle install` and commit Gemfile.lock with it"}

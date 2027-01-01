@@ -16,3 +16,5 @@ detect:
 # No single image has terraform, tflint and trivy next to a shell: with `container: docker` name one in DEV_IMAGE.
 devcontainer: {feature: "ghcr.io/devcontainers/features/terraform:1"}
 lockfile_maintenance: true
+source: [.tf, .tofu]
+infrastructure: true   # second next to a stack with code of its own

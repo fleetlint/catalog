@@ -7,3 +7,4 @@ detect:
 devcontainer: {image: "elixir:1.20"}
 run_image: "elixir:1.20"
 lockfile_maintenance: true
+source: [.ex, .exs]

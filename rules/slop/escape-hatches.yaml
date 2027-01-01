@@ -4,7 +4,7 @@ kind: expr
 severity: info
 scope: root
 foreach: >
-  codegrep("nontest", r'@ts-(ignore|nocheck|expect-error)|\bas any\b|:\s*any\s*([,;)=\]>]|$)|#\s*type:\s*ignore|eslint-disable|//\s*nolint|\bNOLINT|#\s*noqa|pylint:\s*disable|pyright:\s*ignore|rubocop:disable|@?phpstan-ignore|@psalm-suppress|@Suppress(Warnings|Lint)?\(|\[SuppressMessage\(|#pragma warning disable|//\s*ignore(_for_file)?:|#!?\[allow\(')
+  codegrep("nontest", r'@ts-(ignore|nocheck|expect-error)|\bas any\b|:\s*any\s*([,;)=\]>]|$)|#\s*type:\s*ignore|eslint-disable|//\s*nolint|\bNOLINT|#\s*noqa|pylint:\s*disable|pyright:\s*ignore|rubocop:disable|@?phpstan-ignore|@psalm-suppress|@Suppress(Warnings|Lint)?\(|\[SuppressMessage\(|#pragma warning disable|//\s*ignore(_for_file)?:|#!?\[allow\(').filter(m, !m.path.matches(r'\.exs?$'))
 expr: >
   false
 message: "lint or type-check suppression"

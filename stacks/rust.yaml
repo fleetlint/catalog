@@ -6,3 +6,5 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/rust:1"}
 run_image: "mcr.microsoft.com/devcontainers/rust:1"
 lockfile_maintenance: true
+source: [.rs]
+release: goreleaser

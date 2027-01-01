@@ -6,3 +6,6 @@ detect:
 devcontainer: {feature: "ghcr.io/devcontainers/features/php:1"}
 run_image: "mcr.microsoft.com/devcontainers/php:8"
 lockfile_maintenance: true
+source: [.php]
+lockfile_notes:
+  - {file: composer.json, contains: require, note: "has new packages: run `composer update` for them and commit composer.lock with it"}

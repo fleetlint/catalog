@@ -15,3 +15,4 @@ detect:
   - {file: main.yml, contains: '(?m)^\s*(-\s+)?hosts:', with: [main.yml]}
   - {file: requirements.yml, contains: '(?m)^(collections|roles):', with: [requirements.yml]}
 devcontainer: {feature: "ghcr.io/devcontainers-extra/features/ansible:2"}
+infrastructure: true   # second next to a stack with code of its own
