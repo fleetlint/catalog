@@ -3,17 +3,23 @@ kind: outcome
 locate: 'artifact.workflows.size() > 0 ? artifact.workflows[0] : ".github/workflows/release.yml"'
 params:
   skip: '^\s*[@+-]*\s*(\{\{[^}]*\}\}\s*|\$[({][A-Za-z_]+[)}]\s*)?(#|//|echo\b|printf\b|(sudo\s+)?(go (install|get)|cargo b?install|pipx? install|pip3 install|python3? -m pip install|uv (tool |pip )?(install|add)|(npm|pnpm|yarn|bun) (i|install|add|global add)|gem install|bundle add|brew install|dotnet tool (install|update)|composer (global )?require|apt(-get)? install|curl|wget)\b[^;&]*$)'
+  # Where the options of an image build live besides the workflow and the task runner.
+  builds: [".goreleaser.yaml", ".goreleaser.yml", "docker-bake.hcl", "docker-bake.json", "compose.yaml", "docker-compose.yml"]
 satisfiers:
+  # The variable alone dates the image's metadata only: files and directories in its layers keep the
+  # time of the build until the exporter rewrites them, so both are needed.
   - name: rewrite-timestamp
-    expr: artifact.workflows.exists(w, text(w).contains("rewrite-timestamp=true"))
-  - name: source-date-epoch
     expr: >
-      artifact.workflows.exists(w, text(w).contains("SOURCE_DATE_EPOCH"))
-      || taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.contains("SOURCE_DATE_EPOCH") && !l.matches(params.skip)))
-      || (taskrunner.kind == "make" && scan(taskrunner.file, r'^\s*(export\s+)?SOURCE_DATE_EPOCH\s*[:?]?=').size() > 0)
-requirement: "The image build fixes its timestamps: `SOURCE_DATE_EPOCH` is set for the build (buildx takes it from the environment and as a build argument) in the workflow that pushes the image or in the task runner, or the build's output sets `rewrite-timestamp=true`."
+      (artifact.workflows.exists(w, text(w).contains("rewrite-timestamp"))
+      || params.builds.exists(f, text(f).contains("rewrite-timestamp"))
+      || taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.contains("rewrite-timestamp") && !l.matches(params.skip))))
+      && (artifact.workflows.exists(w, text(w).matches(r'SOURCE_DATE_EPOCH|source-date-epoch'))
+      || params.builds.exists(f, text(f).contains("SOURCE_DATE_EPOCH"))
+      || taskrunner.recipes.exists(t, taskrunner.recipes[t].exists(l, l.matches(r'SOURCE_DATE_EPOCH|source-date-epoch') && !l.matches(params.skip)))
+      || (taskrunner.kind == "make" && scan(taskrunner.file, r'^\s*(export\s+)?SOURCE_DATE_EPOCH\s*[:?]?=').size() > 0))
+requirement: "The image build fixes its timestamps: `SOURCE_DATE_EPOCH` is set for the build and its output sets `rewrite-timestamp=true`, in the workflow that pushes the image, the task runner, the GoReleaser configuration or a bake or compose file. The variable alone is not enough: it dates the image's metadata, while the files in the layers keep the time of the build."
 fix:
-  human: "Export `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)` before the build step and pass it as a build argument; with buildx add `rewrite-timestamp=true` to the output options."
+  human: "Export `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)` before the build step and add `rewrite-timestamp=true` to the output: `outputs: type=image,push=true,rewrite-timestamp=true` for docker/build-push-action, `flags: [\"--output=type=image,rewrite-timestamp=true\"]` under `dockers_v2` in GoReleaser."
 refs:
   - {url: "https://docs.docker.com/build/ci/github-actions/reproducible-builds/", kind: guidance}
   - {url: "https://reproducible-builds.org/docs/source-date-epoch/", kind: spec}
