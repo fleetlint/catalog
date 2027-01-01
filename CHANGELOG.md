@@ -5,6 +5,8 @@ Format: Keep a Changelog. Versioning: Semantic Versioning.
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
 Engine level 8: needs fleetlint 0.13.0 or newer (stack keys `not_in`, `unless_root`, `source`, `infrastructure`, `release`, `post_update_options`, `lockfile_notes`).
 
 ### Changed
